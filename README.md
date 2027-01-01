@@ -1,6 +1,15 @@
-# Sanctum Ledger (Tauri v2 Desktop App)
+# Sanctum Ledger
 
-Lightweight native desktop wrapper (~30-60 MB RAM, no Chromium) for **Sanctum Ledger**, featuring native Rust file-backed JSON storage (`sanctum_ledger.json` in your OS app data directory) alongside automatic browser `localStorage` fallback.
+A lightweight desktop finance and savings tracker, with a gothic look inspired by [Eclipse of the Order](https://eclipse-of-the-order.vercel.app/). Built with Tauri v2 and Rust. It uses the system WebView instead of bundling Chromium, so the Windows installer is only a few megabytes.
+
+![Sanctum Ledger overview on sample data](docs/screenshot.webp)
+
+- **Local data:** Rust saves your ledger as a JSON file on your computer. In a plain browser, it falls back to `localStorage`.
+- **Works offline:** styles, fonts, icons and charts are all bundled.
+- **Budgets and goals:** monthly limits per category, and savings goals with progress.
+- **Spending chart, PKR or USD display, JSON and CSV export, JSON import, and five Oath themes.**
+
+To try it without installing anything, open `dist/index.html` in a browser and press **Load Sample**.
 
 ## 1. Prerequisites
 
@@ -35,6 +44,13 @@ cargo tauri build
 Your compiled binaries/installers will appear in:
 - **Windows:** `src-tauri/target/release/sanctum-ledger.exe` (and NSIS/MSI installer in `target/release/bundle/`)
 - **Linux:** `src-tauri/target/release/sanctum-ledger` (plus `.deb` and `.AppImage` in `target/release/bundle/`)
+
+## Changing Styles
+The Tailwind CSS is prebuilt. After changing classes in `dist/index.html`, rebuild it with Node.js installed:
+```bash
+npm install
+npm run css
+```
 
 ## Where Your Data Is Saved
 - **Windows:** `%APPDATA%\com.eclipseorder.sanctumledger\sanctum_ledger.json`

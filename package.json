@@ -1,0 +1,10 @@
+{
+  "name": "sanctum-ledger",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i styles/tailwind.css -o dist/vendor/tailwind.css --content dist/index.html --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

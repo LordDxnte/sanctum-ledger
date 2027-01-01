@@ -4,12 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sanctum Ledger — Eclipse of the Order Finance Tracker</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="vendor/chart.umd.js"></script>
+  <script src="vendor/lucide.min.js"></script>
+  <link rel="stylesheet" href="vendor/fonts.css" />
   <style>
     :root {
       --oath-accent: #d4a853;
@@ -158,6 +155,8 @@
     ::-webkit-scrollbar-track { background: #09080d; }
     ::-webkit-scrollbar-thumb { background: #3f3a47; border-radius: 9999px; }
   </style>
+  <!-- After the styles above so utilities win, as they did with the Tailwind CDN script -->
+  <link rel="stylesheet" href="vendor/tailwind.css" />
 </head>
 <body data-oath="oathbreaker" class="min-h-screen antialiased selection:bg-amber-500/30">
   <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 lg:px-8">
