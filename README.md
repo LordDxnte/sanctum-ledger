@@ -12,6 +12,8 @@ A lightweight desktop finance and savings tracker, with a gothic look inspired b
 - **Works offline:** styles, fonts, icons and charts are all bundled.
 - **Also:** PKR or USD display, JSON and CSV export, JSON import, and five Oath themes.
 
+**[Download for Windows](https://github.com/LordDxnte/sanctum-ledger/releases/latest)** (64-bit, 1.4 MB). The installer isn't code-signed, so Windows may show an "unknown publisher" warning.
+
 To try it without installing anything, open `dist/index.html` in a browser and press **Load Sample**.
 
 ## 1. Prerequisites
