@@ -723,14 +723,8 @@
         oath: 'oathbreaker',
         words: 'game',
         transactions: [],
-        goals: [
-          {
-            id: 'goal_setup_50k',
-            name: 'Setup Upgrade (Controller + IEMs)',
-            target: 50000,
-            saved: 0
-          }
-        ],
+        goals: [],
+        mainGoal: '',
         budgets: {
           'Food & Chai': 8000,
           'Transport & Fuel': 5000,
@@ -801,6 +795,7 @@
               target: num(g.target),
               saved: Math.max(0, num(g.saved))
             })),
+          mainGoal: String(raw.mainGoal || ''),
           budgets
         };
       }
@@ -857,6 +852,13 @@
         undoSnapshot = clone(state);
       }
 
+      // Settings are not part of what Undo takes back
+      function changeSetting(key, value) {
+        state[key] = value;
+        if (undoSnapshot) undoSnapshot[key] = value;
+        saveState();
+      }
+
       // Picks the wording for the current setting
       function say(game, plain) {
         return state.words === 'plain' ? plain : game;
@@ -885,6 +887,11 @@
 
       function roundMoney(val) {
         return Math.round(num(val) * 100) / 100;
+      }
+
+      // Rounds down, so that 100% always means the target was reached
+      function goalPct(saved, target) {
+        return target > 0 ? Math.min(100, Math.floor((saved * 100) / target)) : 0;
       }
 
       function fmtMoney(val) {
@@ -1266,7 +1273,7 @@
 
         const totalSaved = state.goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
         const totalTarget = state.goals.reduce((s, g) => s + (Number(g.target) || 0), 0);
-        const pct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+        const pct = goalPct(totalSaved, totalTarget);
 
         showAmount('kpiBalance', balance);
         showAmount('kpiIncome', month.income);
@@ -1402,22 +1409,28 @@
         }).join('');
       }
 
+      // The goal picked for the Overview, or the newest one
+      function getMainGoal() {
+        return state.goals.find(g => g.id === state.mainGoal) || state.goals[state.goals.length - 1];
+      }
+
       function renderSpotlightGoal() {
         const container = document.getElementById('spotlightGoalContainer');
         if (state.goals.length === 0) {
           container.innerHTML = `<p class="text-xs text-stone-400">${say('No savings oaths yet. Swear one in the Oath Goals tab.', 'No savings goals yet. Add one in the Savings Goals tab.')}</p>`;
           return;
         }
-        const g = state.goals[0];
+        const g = getMainGoal();
+        const others = state.goals.filter(other => other !== g).reverse();
         const saved = Number(g.saved) || 0;
         const target = Math.max(1, Number(g.target) || 1);
-        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const pct = goalPct(saved, target);
         const rem = Math.max(0, target - saved);
 
         container.innerHTML = `
           <div class="flex items-start justify-between gap-2 mb-2">
-            <div>
-              <div class="text-sm font-semibold text-stone-100">${escapeHtml(g.name)}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-stone-100" style="overflow-wrap:anywhere">${escapeHtml(g.name)}</div>
               <div class="text-[11px] text-stone-400">${rem > 0 ? fmtMoney(rem) + say(' left to claim', ' left to save') : say('Oath fulfilled ✦', 'Goal reached ✦')}</div>
             </div>
             <span class="font-gothic text-xs font-bold oath-text">${pct}%</span>
@@ -1436,6 +1449,17 @@
               'flex-1 text-[11px] font-semibold py-1.5 rounded-lg oath-btn transition'
             ])}
           </div>
+          ${others.length === 0 ? '' : `
+          <div class="mt-3 pt-3 border-t border-stone-800/80">
+            <div class="text-[11px] text-stone-400 mb-2">${say('Other oaths. Pick one to make it primary.', 'Other goals. Pick one to make it the main goal.')}</div>
+            <div class="space-y-2 overflow-y-auto" style="max-height:10rem">
+              ${others.map(other => `
+              <button type="button" data-main-goal="${escapeHtml(other.id)}" class="w-full flex items-center justify-between gap-2 text-xs text-left px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">
+                <span class="truncate">${escapeHtml(other.name)}</span>
+                <span class="shrink-0 font-semibold oath-text">${goalPct(other.saved, other.target)}%</span>
+              </button>`).join('')}
+            </div>
+          </div>`}
         `;
         growBars(container);
       }
@@ -1525,15 +1549,15 @@
         grid.innerHTML = state.goals.map(g => {
           const saved = Number(g.saved) || 0;
           const target = Math.max(1, Number(g.target) || 1);
-          const pct = Math.min(100, Math.round((saved / target) * 100));
+          const pct = goalPct(saved, target);
           const rem = Math.max(0, target - saved);
 
           return `
             <div class="glass-card rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4">
               <div>
                 <div class="flex items-start justify-between gap-2 mb-2">
-                  <div>
-                    <h3 class="font-gothic text-sm font-semibold text-stone-100">${escapeHtml(g.name)}</h3>
+                  <div class="min-w-0">
+                    <h3 class="font-gothic text-sm font-semibold text-stone-100" style="overflow-wrap:anywhere">${escapeHtml(g.name)}</h3>
                     <p class="text-xs text-stone-400 mt-0.5">${rem > 0 ? fmtMoney(rem) + ' remaining' : say('Oath fulfilled ✦', 'Goal reached ✦')}</p>
                   </div>
                   <button type="button" data-delete-goal="${escapeHtml(g.id)}" aria-label="Delete goal" class="p-1.5 rounded-lg text-stone-500 hover:text-rose-400 hover:bg-rose-950/60 transition">
@@ -1687,7 +1711,7 @@
       document.getElementById('thisMonthBtn').addEventListener('click', () => setViewMonth(currentMonthPrefix()));
       document.getElementById('undoBtn').addEventListener('click', () => {
         if (!undoSnapshot) return;
-        state = { ...undoSnapshot, words: state.words };
+        state = undoSnapshot;
         undoSnapshot = null;
         saveState();
         renderAll();
@@ -1701,21 +1725,18 @@
 
       document.getElementById('settingsBtn').addEventListener('click', () => document.getElementById('settingsDialog').showModal());
       document.getElementById('wordsSelect').addEventListener('change', (e) => {
-        state.words = e.target.value;
-        saveState();
+        changeSetting('words', e.target.value);
         renderAll();
       });
 
       document.getElementById('oathSelect').addEventListener('change', (e) => {
-        state.oath = e.target.value;
-        saveState();
+        changeSetting('oath', e.target.value);
         applyOathTheme();
         flareEclipse(OATH_EMBERS[state.oath].color, 50);
       });
 
       document.getElementById('currencySelect').addEventListener('change', (e) => {
-        state.currency = e.target.value;
-        saveState();
+        changeSetting('currency', e.target.value);
         renderAll();
       });
 
@@ -1763,8 +1784,9 @@
         const saved = parseFloat(document.getElementById('goalSaved').value) || 0;
         if (!name || !target || target <= 0) return;
 
+        state.mainGoal = newId('goal');
         state.goals.push({
-          id: newId('goal'),
+          id: state.mainGoal,
           name,
           target,
           saved: Math.max(0, saved)
@@ -1806,6 +1828,15 @@
           return;
         }
 
+        const mainGoalBtn = e.target.closest('[data-main-goal]');
+        if (mainGoalBtn) {
+          state.mainGoal = mainGoalBtn.dataset.mainGoal;
+          if (undoSnapshot) undoSnapshot.mainGoal = state.mainGoal;
+          saveState();
+          renderSpotlightGoal();
+          return;
+        }
+
         const delGoalBtn = e.target.closest('[data-delete-goal]');
         if (delGoalBtn) {
           const id = delGoalBtn.dataset.deleteGoal;
@@ -1828,6 +1859,10 @@
           const goal = state.goals.find(g => g.id === id);
           if (goal) {
             const taking = e.submitter && e.submitter.value === 'take';
+            if (taking && goal.saved === 0) {
+              showToast(`Nothing saved in ${goal.name} yet`);
+              return;
+            }
             const moved = taking ? Math.min(amount, goal.saved) : amount;
             addToGoal(goal, taking ? -moved : moved);
           }
@@ -1840,7 +1875,15 @@
         const cat = input.dataset.budgetCat;
         state.budgets[cat] = Math.max(0, Number(input.value) || 0);
         saveState();
-        renderBudgets();
+        // The list is rebuilt, so wait for the focus to reach the next box and put it back there
+        setTimeout(() => {
+          const next = document.activeElement.dataset.budgetCat;
+          renderBudgets();
+          const box = [...document.querySelectorAll('[data-budget-cat]')].find(el => el.dataset.budgetCat === next);
+          if (!box) return;
+          box.focus();
+          if (next !== cat) box.select();
+        });
         showToast(`Updated ${cat} ${say('ward', 'budget')}`);
       });
 
@@ -1906,7 +1949,7 @@
       document.getElementById('loadSampleBtn').addEventListener('click', () => {
         rememberForUndo();
         state.transactions = sampleTransactions();
-        state.goals = [
+        if (state.goals.length === 0) state.goals = [
           { id: newId('goal'), name: 'Setup Upgrade (Controller + IEMs)', target: 50000, saved: 22000 },
           { id: newId('goal'), name: say('Sanctum Reserve', 'Rainy Day Fund'), target: 30000, saved: 10000 }
         ];
@@ -1977,7 +2020,7 @@
       document.getElementById('openResetModalBtn').addEventListener('click', async () => {
         const confirmed = await confirmAction({
           title: say('Purge the Sanctum Vault?', 'Reset everything?'),
-          text: say('This clears all entries, monthly wards and savings oaths.', 'This clears all entries, budgets and savings goals.') + ' Export a JSON backup first if you want to keep them.',
+          text: say('This clears all entries and savings oaths, and puts your wards and settings back to how they started.', 'This clears all entries and savings goals, and puts your budgets and settings back to how they started.') + ' Export a JSON backup first if you want to keep them.',
           label: 'Yes, Reset'
         });
         if (!confirmed) return;
@@ -1989,7 +2032,18 @@
         showToast(say('Vault purged', 'Everything reset'), { undo: true });
       });
 
-      document.getElementById('txDate').value = todayISO();
+      // Moves the entry date along when the app stays open past midnight
+      let lastToday = todayISO();
+      document.getElementById('txDate').value = lastToday;
+      window.addEventListener('focus', () => {
+        const today = todayISO();
+        if (today === lastToday) return;
+        const input = document.getElementById('txDate');
+        if (input.value === lastToday) input.value = today;
+        if (viewMonth === lastToday.slice(0, 7)) viewMonth = today.slice(0, 7);
+        lastToday = today;
+        renderAll();
+      });
       populateQuickCategories();
       populateFilterCategories();
       sizeEmbers();
