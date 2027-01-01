@@ -5,6 +5,7 @@ A lightweight desktop finance and savings tracker, with a gothic look inspired b
 ![Sanctum Ledger overview on sample data](docs/screenshot.webp)
 
 - **A living eclipse:** the moon covers the sun as you spend your monthly budget, reaching a total eclipse when you go over. Animations pause while another window is in front, and **Settings** can turn them off.
+- **Five 3D worlds:** each Oath theme has its own scene, written in plain WebGL: a burning sun over fire, a blood sea, a ringed star bending space, mountains under an aurora, and wind-blown grass that parts around the pointer.
 - **Month by month:** step through past months, compare each with the one before, and see inflow and outflow for the last six.
 - **Entries you can fix:** pick any date, edit an entry later, and undo a delete, import or reset.
 - **Budgets and goals:** monthly limits per category with a warning when one is broken, and savings goals you can add to or take from.

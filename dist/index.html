@@ -6,6 +6,7 @@
   <title>Sanctum Ledger — Eclipse of the Order Finance Tracker</title>
   <script src="vendor/chart.umd.js"></script>
   <script src="vendor/lucide.min.js"></script>
+  <script src="scene.js"></script>
   <link rel="stylesheet" href="vendor/fonts.css" />
   <style>
     /* Registered so that switching oaths fades between colours */
@@ -167,10 +168,21 @@
     }
 
     /* ---- The living eclipse: the moon covers the sun as the month's budget is spent ---- */
+    #scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 55px), transparent);
+      mask-image: linear-gradient(#000 calc(100% - 55px), transparent);
+    }
+    body:not(.has-scene) #scene, body.has-scene .eclipse > :not(.flare) { display: none; }
+    #monthLabel, #eclipseText { text-shadow: 0 1px 10px #07060a, 0 0 3px #07060a; }
     #embers { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
     html, body { overflow-x: clip; } /* the halo reaches past the window edge */
-    .eclipse { position: relative; z-index: -1; pointer-events: none; width: 104px; height: 104px; margin: 30px 44px 30px 30px; flex-shrink: 0; }
+    .eclipse { position: relative; z-index: -1; pointer-events: none; width: 124px; height: 124px; margin: 34px 60px 46px 30px; flex-shrink: 0; }
     .eclipse > * { position: absolute; border-radius: 50%; }
     .eclipse .halo {
       inset: -75%;
@@ -201,7 +213,7 @@
     }
     .eclipse .flare { inset: -20%; border: 2px solid var(--flare, var(--oath-accent-strong)); opacity: 0; }
     .eclipse.totality .sun { box-shadow: 0 0 34px 5px #e11d48; }
-    @media (max-width: 639px) { .eclipse { width: 72px; height: 72px; margin: 20px 26px 20px 8px; } }
+    @media (max-width: 639px) { .eclipse { width: 76px; height: 76px; margin: 20px 30px 40px 8px; } }
 
     @keyframes turn { to { transform: rotate(1turn); } }
     @keyframes breathe { 50% { transform: scale(1.1); } }
@@ -216,8 +228,8 @@
     .kpi-card:nth-child(2), main[id^="tab-"] > :nth-child(2) { animation-delay: 0.07s; }
     .kpi-card:nth-child(3), main[id^="tab-"] > :nth-child(3) { animation-delay: 0.14s; }
     .kpi-card:nth-child(4) { animation-delay: 0.21s; }
-    .kpi-card { transition: translate 0.25s ease, border-color 0.25s ease; }
-    .kpi-card:hover { translate: 0 -3px; border-color: var(--oath-border); }
+    .kpi-card { transform: perspective(600px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.25s ease-out, translate 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .kpi-card:hover { translate: 0 -4px; border-color: var(--oath-border); box-shadow: 0 18px 34px -14px #000, 0 0 26px -10px var(--oath-accent); }
     .tx-row { transition: border-color 0.2s ease, translate 0.2s ease; }
     .tx-row:hover { border-color: var(--oath-border); translate: 3px 0; }
     .tx-row.just-added { animation: inscribed 1.3s ease-out; }
@@ -259,6 +271,7 @@
   <link rel="stylesheet" href="vendor/tailwind.css" />
 </head>
 <body data-oath="oathbreaker" class="min-h-screen antialiased selection:bg-amber-500/30">
+  <canvas id="scene" aria-hidden="true"></canvas>
   <canvas id="embers" aria-hidden="true"></canvas>
   <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 lg:px-8">
     <!-- Header -->
@@ -584,7 +597,7 @@
             <option value="whisper" data-plain="Green">Whisper · Blight</option>
           </select>
         </div>
-        <p class="text-xs text-stone-400 mt-1">Also changes how the embers move.</p>
+        <p class="text-xs text-stone-400 mt-1">Each theme has its own 3D world behind the header.</p>
       </div>
       <div>
         <div class="flex items-center justify-between gap-4">
@@ -864,6 +877,10 @@
         document.body.dataset.oath = state.oath || 'oathbreaker';
         const sel = document.getElementById('oathSelect');
         if (sel) sel.value = state.oath || 'oathbreaker';
+        if (scene) {
+          scene.setWorld(state.oath);
+          settleScene();
+        }
       }
 
       function roundMoney(val) {
@@ -1025,9 +1042,11 @@
         whisper: { color: '#6ee7b7', x: -9, y: -13 }
       };
       const EMBER_COUNT = 34;
-      const FRAME_MS = 1000 / 30;
+      const FRAME_MS = 1000 / 60;
       const embers = { canvas: document.getElementById('embers'), list: [], sprites: {}, last: 0, frame: 0 };
       embers.ctx = embers.canvas.getContext('2d');
+      const scene = window.createScene(document.getElementById('scene'));
+      document.body.classList.toggle('has-scene', !!scene);
 
       function emberSprite(color) {
         if (!embers.sprites[color]) {
@@ -1056,11 +1075,12 @@
         };
       }
 
-      function drawEmbers(now) {
-        embers.frame = requestAnimationFrame(drawEmbers);
+      function drawFrame(now) {
+        embers.frame = requestAnimationFrame(drawFrame);
         if (now - embers.last < FRAME_MS - 2) return;
         const dt = Math.min(0.1, (now - embers.last) / 1000);
         embers.last = now;
+        if (scene && scrollY < scene.height) scene.frame(now);
         const { canvas, ctx } = embers;
         const drift = OATH_EMBERS[state.oath] || OATH_EMBERS.oathbreaker;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1095,8 +1115,32 @@
         cancelAnimationFrame(embers.frame);
         if (motionOn && !resting) {
           embers.last = performance.now();
-          embers.frame = requestAnimationFrame(drawEmbers);
+          embers.frame = requestAnimationFrame(drawFrame);
+        } else {
+          settleScene();
         }
+      }
+
+      // Without a running loop, changes still need one finished picture
+      function settleScene() {
+        if (scene && (!motionOn || resting)) scene.still();
+      }
+
+      // The sun sits where the page leaves room for it, and the ground meets the summary cards
+      function placeScene() {
+        if (!scene) return;
+        const sun = document.getElementById('eclipse').getBoundingClientRect();
+        const ground = document.querySelector('.kpi-card').parentElement.getBoundingClientRect().top + scrollY;
+        scene.height = ground + 85;
+        scene.setPlace({
+          width: document.documentElement.clientWidth,
+          height: scene.height,
+          sunX: sun.left + sun.width / 2,
+          sunY: sun.top + scrollY + sun.height / 2,
+          radius: sun.width / 2,
+          ground
+        });
+        settleScene();
       }
 
       function sizeEmbers() {
@@ -1108,6 +1152,7 @@
       // A ring and a spray of sparks from the eclipse
       function flareEclipse(color, count = 26) {
         if (!motionOn) return;
+        if (scene) scene.flare(count / 45);
         const el = document.getElementById('eclipse');
         const ring = el.querySelector('.flare');
         ring.style.setProperty('--flare', color);
@@ -1179,6 +1224,10 @@
         const el = document.getElementById('eclipse');
         el.style.setProperty('--cover', cover.toFixed(3));
         el.classList.toggle('totality', over);
+        if (scene) {
+          scene.setCover(cover, over);
+          settleScene();
+        }
         document.getElementById('eclipseText').textContent =
           limit <= 0 ? say('No wards set. Set monthly limits to see the eclipse move.', 'No budgets set. Set monthly limits to see the eclipse move.')
           : over ? say(`Total eclipse. You are ${fmtMoney(spent - limit)} over your wards.`, `You are ${fmtMoney(spent - limit)} over budget.`)
@@ -1598,19 +1647,26 @@
       window.addEventListener('resize', () => {
         sizeEmbers();
         moveTabPill();
+        placeScene();
       });
+      // The header wraps and the month text changes length, which moves the sun and the ground
+      new ResizeObserver(placeScene).observe(document.querySelector('header').parentElement);
+      document.addEventListener('pointermove', (e) => scene?.setPointer(e.clientX, e.clientY + scrollY));
       document.addEventListener('pointermove', (e) => {
         const card = e.target.closest?.('.glass-card');
         if (!card || !motionOn) return;
         const box = card.getBoundingClientRect();
         card.style.setProperty('--mx', `${e.clientX - box.left}px`);
         card.style.setProperty('--my', `${e.clientY - box.top}px`);
+        if (card.classList.contains('kpi-card')) {
+          card.style.setProperty('--tilt-x', `${(0.5 - (e.clientY - box.top) / box.height) * 12}deg`);
+          card.style.setProperty('--tilt-y', `${((e.clientX - box.left) / box.width - 0.5) * 12}deg`);
+        }
       });
       document.addEventListener('pointerout', (e) => {
         const card = e.target.closest?.('.glass-card');
         if (!card || card.contains(e.relatedTarget)) return;
-        card.style.removeProperty('--mx');
-        card.style.removeProperty('--my');
+        ['--mx', '--my', '--tilt-x', '--tilt-y'].forEach(name => card.style.removeProperty(name));
       });
       document.getElementById('motionBtn').addEventListener('click', () => {
         motionOn = !motionOn;
@@ -1940,7 +1996,11 @@
       updateMotion();
       renderAll();
       moveTabPill();
-      document.fonts.ready.then(moveTabPill);
+      placeScene();
+      document.fonts.ready.then(() => {
+        moveTabPill();
+        placeScene();
+      });
       hydrateFromTauriDisk();
     })();
   </script>
