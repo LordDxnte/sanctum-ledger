@@ -4,12 +4,13 @@ A lightweight desktop finance and savings tracker, with a gothic look inspired b
 
 ![Sanctum Ledger overview on sample data](docs/screenshot.webp)
 
-- **A living eclipse:** the moon covers the sun as you spend your monthly budget, reaching a total eclipse when you go over. Animations pause while another window is in front, and **Motion** turns them off.
+- **A living eclipse:** the moon covers the sun as you spend your monthly budget, reaching a total eclipse when you go over. Animations pause while another window is in front, and **Settings** can turn them off.
 - **Month by month:** step through past months, compare each with the one before, and see inflow and outflow for the last six.
 - **Entries you can fix:** pick any date, edit an entry later, and undo a delete, import or reset.
 - **Budgets and goals:** monthly limits per category with a warning when one is broken, and savings goals you can add to or take from.
 - **Safe local data:** Rust writes your ledger to a temporary file, then swaps it in and keeps the previous version as a backup. A damaged file is set aside and the backup restored. In a plain browser, the app uses `localStorage`.
 - **Works offline:** styles, fonts, icons and charts are all bundled.
+- **Game or plain words:** switch in Settings between the gothic wording ("Oath Goals") and everyday words ("Savings Goals") in a simpler font.
 - **Also:** PKR or USD display, JSON and CSV export, JSON import, and five Oath themes.
 
 **[Download for Windows](https://github.com/LordDxnte/sanctum-ledger/releases/latest)** (64-bit, 1.4 MB). The installer isn't code-signed, so Windows may show an "unknown publisher" warning.

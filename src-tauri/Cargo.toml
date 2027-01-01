@@ -1,6 +1,6 @@
 [package]
 name = "sanctum-ledger"
-version = "0.2.0"
+version = "0.3.0"
 description = "Sanctum Ledger — Gothic Eclipse of the Order Personal Finance Tracker"
 authors = ["Umais"]
 edition = "2021"

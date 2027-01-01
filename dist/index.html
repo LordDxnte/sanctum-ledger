@@ -245,7 +245,10 @@
     body[data-motion="off"] #embers { display: none; }
 
     input[type="date"] { color-scheme: dark; }
+    dialog.glass-card { background-color: #100d14; }
     dialog::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); }
+    #settingsDialog::backdrop { background: rgba(0, 0, 0, 0.45); backdrop-filter: none; } /* so changes show behind it */
+    body[data-words="plain"] .font-gothic:not(h1) { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: normal; }
     :focus-visible { outline: 2px solid var(--oath-accent-strong); outline-offset: 2px; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -276,23 +279,15 @@
             <h1 class="font-gothic text-lg sm:text-xl font-bold text-stone-100 tracking-wider">SANCTUM LEDGER</h1>
             <span id="rankBadge" class="text-[10px] font-gothic uppercase tracking-widest px-2 py-0.5 rounded-full bg-stone-900/90 border border-amber-500/30 oath-text">Initiate</span>
           </div>
-          <p class="text-[11px] text-stone-400">Treasury of the Order · Daily Finance &amp; Savings</p>
+          <p class="text-[11px] text-stone-400" data-plain="Track your spending and savings">Treasury of the Order · Daily Finance &amp; Savings</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <select id="oathSelect" aria-label="Oath Theme" class="gothic-input text-xs font-medium rounded-lg px-2.5 py-2">
-          <option value="oathbreaker">Oathbreaker · Solar</option>
-          <option value="penitent">Penitent · Blood</option>
-          <option value="executioner">Executioner · Void</option>
-          <option value="stargazer">Stargazer · Astral</option>
-          <option value="whisper">Whisper · Blight</option>
-        </select>
-        <select id="currencySelect" aria-label="Currency symbol" title="Changes the symbol only. Amounts are not converted." class="gothic-input text-xs font-medium rounded-lg px-2.5 py-2">
-          <option value="PKR">PKR (Rs.)</option>
-          <option value="USD">USD ($)</option>
-        </select>
-        <button id="motionBtn" type="button" aria-pressed="true" title="Turn animations on or off" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">Motion on</button>
+        <button id="settingsBtn" type="button" aria-haspopup="dialog" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">
+          <i data-lucide="settings" class="w-3.5 h-3.5 oath-text"></i>
+          Settings
+        </button>
         <button id="loadSampleBtn" type="button" class="hidden inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 oath-text"></i>
           Load Sample
@@ -305,19 +300,19 @@
       <span id="tabPill" aria-hidden="true"></span>
       <button type="button" data-tab="overview" class="tab-btn active relative flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-        <span>Sanctum</span>
+        <span data-plain="Overview">Sanctum</span>
       </button>
       <button type="button" data-tab="transactions" class="tab-btn relative flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
         <i data-lucide="scroll-text" class="w-4 h-4"></i>
-        <span>Chronicle</span>
+        <span data-plain="History">Chronicle</span>
       </button>
       <button type="button" data-tab="goals" class="tab-btn relative flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
         <i data-lucide="flame" class="w-4 h-4"></i>
-        <span>Oath Goals</span>
+        <span data-plain="Savings Goals">Oath Goals</span>
       </button>
       <button type="button" data-tab="budgets" class="tab-btn relative flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-        <span>Wards &amp; Vault</span>
+        <span data-plain="Budgets &amp; Backup">Wards &amp; Vault</span>
       </button>
     </nav>
 
@@ -342,7 +337,7 @@
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6" aria-label="Financial summary">
       <div class="kpi-card glass-card rounded-xl p-4">
         <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
-          <span>Treasury</span>
+          <span data-plain="Balance">Treasury</span>
           <i data-lucide="landmark" class="w-4 h-4 oath-text"></i>
         </div>
         <div id="kpiBalance" class="font-gothic text-lg sm:text-2xl font-bold text-stone-100 truncate">Rs. 0</div>
@@ -351,7 +346,7 @@
 
       <div class="kpi-card glass-card rounded-xl p-4">
         <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
-          <span>Moon Inflow</span>
+          <span data-plain="Money In">Moon Inflow</span>
           <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
         </div>
         <div id="kpiIncome" class="font-gothic text-lg sm:text-2xl font-bold text-emerald-400 truncate">Rs. 0</div>
@@ -360,7 +355,7 @@
 
       <div class="kpi-card glass-card rounded-xl p-4">
         <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
-          <span>Moon Outflow</span>
+          <span data-plain="Money Out">Moon Outflow</span>
           <i data-lucide="trending-down" class="w-4 h-4 text-rose-400"></i>
         </div>
         <div id="kpiExpense" class="font-gothic text-lg sm:text-2xl font-bold text-rose-400 truncate">Rs. 0</div>
@@ -369,7 +364,7 @@
 
       <div class="kpi-card glass-card rounded-xl p-4">
         <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
-          <span>Oath Hoard</span>
+          <span data-plain="Total Saved">Oath Hoard</span>
           <i data-lucide="flame" class="w-4 h-4 oath-text"></i>
         </div>
         <div id="kpiSaved" class="font-gothic text-lg sm:text-2xl font-bold oath-text truncate">Rs. 0</div>
@@ -384,7 +379,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 class="font-gothic text-sm font-semibold text-stone-100 flex items-center gap-2">
             <i data-lucide="feather" class="w-4 h-4 oath-text"></i>
-            Inscribe Entry
+            <span data-plain="Add Entry">Inscribe Entry</span>
           </h2>
           <div class="flex gap-1.5" role="group" aria-label="Transaction type">
             <button type="button" id="btnTypeExpense" class="type-toggle-btn active-expense px-3 py-1 rounded-lg text-xs font-medium border border-stone-700 transition">Expense</button>
@@ -423,27 +418,27 @@
         <!-- Spending Chart -->
         <section class="glass-card rounded-xl p-4 sm:p-5 lg:col-span-7 flex flex-col">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="font-gothic text-sm font-semibold text-stone-100">Outflow by Domain</h2>
+            <h2 class="font-gothic text-sm font-semibold text-stone-100" data-plain="Spending by Category">Outflow by Domain</h2>
             <span id="chartTotalLabel" class="text-xs text-stone-400"></span>
           </div>
           <div class="relative h-64">
             <canvas id="spendingChart"></canvas>
             <div id="chartEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-4">
               <i data-lucide="moon" class="w-8 h-8 text-stone-700 mb-2"></i>
-              <p class="font-gothic text-sm font-medium text-stone-300">The Ledger Awaits</p>
-              <p class="text-xs text-stone-500 mt-1">Inscribe an expense above or pick another month.</p>
+              <p class="font-gothic text-sm font-medium text-stone-300" data-plain="Nothing here yet">The Ledger Awaits</p>
+              <p class="text-xs text-stone-500 mt-1" data-plain="Add an expense above or pick another month.">Inscribe an expense above or pick another month.</p>
             </div>
           </div>
 
           <div class="flex items-center justify-between mt-6 mb-3 pt-4 border-t border-stone-800/80">
-            <h2 class="font-gothic text-sm font-semibold text-stone-100">Six Moons</h2>
+            <h2 class="font-gothic text-sm font-semibold text-stone-100" data-plain="Last 6 Months">Six Moons</h2>
             <div class="flex items-center gap-3 text-[11px] text-stone-300" aria-hidden="true">
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5" style="background:#10b981"></span>Inflow</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5" style="background:#e11d48"></span>Outflow</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5" style="background:#10b981"></span><span data-plain="Income">Inflow</span></span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5" style="background:#e11d48"></span><span data-plain="Expenses">Outflow</span></span>
             </div>
           </div>
           <div class="relative h-44 flex-1">
-            <canvas id="trendChart" role="img" aria-label="Inflow and outflow for the last six months"></canvas>
+            <canvas id="trendChart" role="img" aria-label="Income and expenses for the last six months"></canvas>
           </div>
           <table id="trendTable" class="sr-only"></table>
         </section>
@@ -452,7 +447,7 @@
         <section class="glass-card rounded-xl p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h2 class="font-gothic text-sm font-semibold text-stone-100">Primary Oath Goal</h2>
+              <h2 class="font-gothic text-sm font-semibold text-stone-100" data-plain="Main Savings Goal">Primary Oath Goal</h2>
               <button type="button" id="goToGoalsBtn" class="text-xs oath-text hover:underline font-medium">Manage →</button>
             </div>
             <div id="spotlightGoalContainer" class="bg-stone-950/80 border border-stone-800/90 rounded-lg p-3.5"></div>
@@ -460,7 +455,7 @@
 
           <div>
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-[11px] font-gothic uppercase tracking-widest text-stone-400">Recent Chronicle</h3>
+              <h3 class="text-[11px] font-gothic uppercase tracking-widest text-stone-400" data-plain="Recent Entries">Recent Chronicle</h3>
               <button type="button" id="goToTxBtn" class="text-xs oath-text hover:underline font-medium">View all →</button>
             </div>
             <div id="recentTxList" class="space-y-2"></div>
@@ -501,7 +496,7 @@
       <div class="glass-card rounded-xl p-4 sm:p-5">
         <h2 class="font-gothic text-sm font-semibold text-stone-100 mb-3 flex items-center gap-2">
           <i data-lucide="flame" class="w-4 h-4 oath-text"></i>
-          Swear a New Savings Oath
+          <span data-plain="Add a Savings Goal">Swear a New Savings Oath</span>
         </h2>
         <form id="addGoalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div class="sm:col-span-5">
@@ -517,7 +512,7 @@
             <input id="goalSaved" type="number" min="0" step="any" value="0" class="gothic-input w-full rounded-lg px-3 py-2 text-sm" />
           </div>
           <div class="sm:col-span-2 flex items-end">
-            <button type="submit" class="oath-btn w-full font-semibold text-sm py-2 px-4 rounded-lg transition">Bind</button>
+            <button type="submit" class="oath-btn w-full font-semibold text-sm py-2 px-4 rounded-lg transition" data-plain="Add Goal">Bind</button>
           </div>
         </form>
       </div>
@@ -531,8 +526,8 @@
       <div class="glass-card rounded-xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="font-gothic text-sm font-semibold text-stone-100">Monthly Spending Wards</h2>
-            <p class="text-xs text-stone-400 mt-0.5">Set a monthly cap per category to guard your savings.</p>
+            <h2 class="font-gothic text-sm font-semibold text-stone-100" data-plain="Monthly Budgets">Monthly Spending Wards</h2>
+            <p class="text-xs text-stone-400 mt-0.5" data-plain="Set how much you want to spend on each category per month.">Set a monthly cap per category to guard your savings.</p>
           </div>
         </div>
         <div id="budgetsTotal" class="text-xs text-stone-400 mb-3.5"></div>
@@ -540,7 +535,7 @@
       </div>
 
       <div class="glass-card rounded-xl p-4 sm:p-5">
-        <h2 class="font-gothic text-sm font-semibold text-stone-100 mb-1">Vault Backup &amp; Portability</h2>
+        <h2 class="font-gothic text-sm font-semibold text-stone-100 mb-1" data-plain="Backup &amp; Export">Vault Backup &amp; Portability</h2>
         <p class="text-xs text-stone-400 mb-4"><span id="storageNote">Stored on this device.</span> Export anytime to move devices or open in a spreadsheet.</p>
         <div class="flex flex-wrap gap-2.5">
           <button type="button" id="exportJsonBtn" class="oath-btn inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg transition">
@@ -558,12 +553,61 @@
           </label>
           <button type="button" id="openResetModalBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-500/40 transition ml-auto">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            Reset Vault
+            <span data-plain="Reset Everything">Reset Vault</span>
           </button>
         </div>
       </div>
     </section>
   </div>
+
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle" class="glass-card m-auto rounded-xl max-w-sm w-full p-5 shadow-2xl text-stone-200">
+    <h3 id="settingsTitle" class="font-gothic text-base font-bold text-stone-100 mb-4">Settings</h3>
+    <div class="space-y-4">
+      <div>
+        <div class="flex items-center justify-between gap-4">
+          <label for="wordsSelect" class="text-sm font-medium text-stone-100">Wording</label>
+          <select id="wordsSelect" class="gothic-input w-44 text-sm rounded-lg px-2.5 py-2">
+            <option value="game">Game words</option>
+            <option value="plain">Plain words</option>
+          </select>
+        </div>
+        <p class="text-xs text-stone-400 mt-1">Game words say “Oath Goals”. Plain words say “Savings Goals” and use a simpler font.</p>
+      </div>
+      <div>
+        <div class="flex items-center justify-between gap-4">
+          <label for="oathSelect" class="text-sm font-medium text-stone-100">Color theme</label>
+          <select id="oathSelect" class="gothic-input w-44 text-sm rounded-lg px-2.5 py-2">
+            <option value="oathbreaker" data-plain="Gold">Oathbreaker · Solar</option>
+            <option value="penitent" data-plain="Red">Penitent · Blood</option>
+            <option value="executioner" data-plain="Purple">Executioner · Void</option>
+            <option value="stargazer" data-plain="Blue">Stargazer · Astral</option>
+            <option value="whisper" data-plain="Green">Whisper · Blight</option>
+          </select>
+        </div>
+        <p class="text-xs text-stone-400 mt-1">Also changes how the embers move.</p>
+      </div>
+      <div>
+        <div class="flex items-center justify-between gap-4">
+          <label for="currencySelect" class="text-sm font-medium text-stone-100">Currency</label>
+          <select id="currencySelect" class="gothic-input w-44 text-sm rounded-lg px-2.5 py-2">
+            <option value="PKR">PKR (Rs.)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </div>
+        <p class="text-xs text-stone-400 mt-1">Changes the symbol only. Amounts are not converted.</p>
+      </div>
+      <div>
+        <div class="flex items-center justify-between gap-4">
+          <label for="motionBtn" class="text-sm font-medium text-stone-100">Animations</label>
+          <button id="motionBtn" type="button" aria-pressed="true" class="w-44 text-sm px-2.5 py-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">On</button>
+        </div>
+        <p class="text-xs text-stone-400 mt-1">They pause by themselves while another window is in front.</p>
+      </div>
+    </div>
+    <form method="dialog" class="flex justify-end mt-5">
+      <button class="oath-btn px-4 py-2 rounded-lg text-xs font-semibold transition">Done</button>
+    </form>
+  </dialog>
 
   <dialog id="confirmDialog" aria-labelledby="confirmTitle" class="glass-card m-auto rounded-xl max-w-sm w-full p-5 shadow-2xl text-stone-200">
     <h3 id="confirmTitle" class="font-gothic text-base font-bold text-stone-100 mb-1.5"></h3>
@@ -575,7 +619,7 @@
   </dialog>
 
   <dialog id="editDialog" aria-labelledby="editTitle" class="glass-card m-auto rounded-xl max-w-sm w-full p-5 shadow-2xl text-stone-200">
-    <h3 id="editTitle" class="font-gothic text-base font-bold text-stone-100 mb-4">Amend Entry</h3>
+    <h3 id="editTitle" class="font-gothic text-base font-bold text-stone-100 mb-4" data-plain="Edit Entry">Amend Entry</h3>
     <form id="editForm" class="grid grid-cols-2 gap-3">
       <div>
         <label for="editType" class="block text-[11px] font-medium text-stone-400 mb-1">Type</label>
@@ -664,6 +708,7 @@
       const DEFAULT_STATE = {
         currency: 'PKR',
         oath: 'oathbreaker',
+        words: 'game',
         transactions: [],
         goals: [
           {
@@ -724,6 +769,7 @@
         return {
           currency: raw.currency === 'USD' ? 'USD' : 'PKR',
           oath: OATHS.includes(raw.oath) ? raw.oath : 'oathbreaker',
+          words: raw.words === 'plain' ? 'plain' : 'game',
           transactions: (Array.isArray(raw.transactions) ? raw.transactions : clone(DEFAULT_STATE.transactions))
             .filter(t => t && num(t.amount) > 0)
             .map(t => ({
@@ -798,6 +844,22 @@
         undoSnapshot = clone(state);
       }
 
+      // Picks the wording for the current setting
+      function say(game, plain) {
+        return state.words === 'plain' ? plain : game;
+      }
+
+      // Fixed labels carry their plain wording in data-plain
+      function applyWords() {
+        document.body.dataset.words = state.words;
+        document.getElementById('wordsSelect').value = state.words;
+        document.querySelectorAll('[data-plain]').forEach(el => {
+          el.dataset.game ??= el.textContent;
+          el.textContent = say(el.dataset.game, el.dataset.plain);
+        });
+        moveTabPill();
+      }
+
       function applyOathTheme() {
         document.body.dataset.oath = state.oath || 'oathbreaker';
         const sel = document.getElementById('oathSelect');
@@ -863,7 +925,7 @@
         for (const r of ORDER_RANKS) {
           if (pct >= r.min) rank = r.label;
         }
-        return rank;
+        return say(rank, `Saver level ${ORDER_RANKS.findIndex(r => r.label === rank) + 1}`);
       }
 
       function showToast(msg, { undo = false, sticky = false } = {}) {
@@ -1028,7 +1090,7 @@
         document.body.classList.toggle('resting', resting);
         Chart.defaults.animation = motionOn ? { duration: 800, easing: 'easeOutQuart' } : false;
         const btn = document.getElementById('motionBtn');
-        btn.textContent = motionOn ? 'Motion on' : 'Motion off';
+        btn.textContent = motionOn ? 'On' : 'Off';
         btn.setAttribute('aria-pressed', motionOn);
         cancelAnimationFrame(embers.frame);
         if (motionOn && !resting) {
@@ -1118,10 +1180,10 @@
         el.style.setProperty('--cover', cover.toFixed(3));
         el.classList.toggle('totality', over);
         document.getElementById('eclipseText').textContent =
-          limit <= 0 ? 'No wards set. Set monthly limits to see the eclipse move.'
-          : over ? `Total eclipse. You are ${fmtMoney(spent - limit)} over your wards.`
-          : spent === 0 ? `The sun is whole. ${fmtMoney(limit)} to spend within your wards.`
-          : `${Math.round(cover * 100)}% eclipsed. ${fmtMoney(limit - spent)} left within your wards.`;
+          limit <= 0 ? say('No wards set. Set monthly limits to see the eclipse move.', 'No budgets set. Set monthly limits to see the eclipse move.')
+          : over ? say(`Total eclipse. You are ${fmtMoney(spent - limit)} over your wards.`, `You are ${fmtMoney(spent - limit)} over budget.`)
+          : spent === 0 ? say(`The sun is whole. ${fmtMoney(limit)} to spend within your wards.`, `Nothing spent yet. Your budget is ${fmtMoney(limit)}.`)
+          : say(`${Math.round(cover * 100)}% eclipsed. ${fmtMoney(limit - spent)} left within your wards.`, `${Math.round(cover * 100)}% of your budget spent. ${fmtMoney(limit - spent)} left.`);
       }
 
       function renderMonthNav() {
@@ -1165,7 +1227,7 @@
         showAmount('kpiSaved', totalSaved);
         document.getElementById('kpiGoalPct').textContent = totalTarget > 0
           ? `${pct}% of ${fmtMoney(totalTarget)} target`
-          : 'No active oaths';
+          : say('No active oaths', 'No savings goals');
 
         document.getElementById('rankBadge').textContent = getRankForPct(pct);
       }
@@ -1242,14 +1304,14 @@
         });
 
         document.getElementById('trendTable').innerHTML =
-          '<caption>Inflow and outflow by month</caption><tr><th>Month</th><th>Inflow</th><th>Outflow</th></tr>' +
+          '<caption>Income and expenses by month</caption><tr><th>Month</th><th>Income</th><th>Expenses</th></tr>' +
           months.map((m, i) => `<tr><th>${monthName(m)}</th><td>${fmtMoney(totals[i].income)}</td><td>${fmtMoney(totals[i].expense)}</td></tr>`).join('');
 
         trendInstance = drawChart(trendInstance, document.getElementById('trendChart'), {
           type: 'bar',
           data: {
             labels: months.map(m => monthName(m, { month: 'short' })),
-            datasets: [series('Inflow', 'income', '#10b981'), series('Outflow', 'expense', '#e11d48')]
+            datasets: [series(say('Inflow', 'Income'), 'income', '#10b981'), series(say('Outflow', 'Expenses'), 'expense', '#e11d48')]
           },
           options: {
             responsive: true,
@@ -1294,7 +1356,7 @@
       function renderSpotlightGoal() {
         const container = document.getElementById('spotlightGoalContainer');
         if (state.goals.length === 0) {
-          container.innerHTML = '<p class="text-xs text-stone-400">No savings oaths yet. Swear one in the Oath Goals tab.</p>';
+          container.innerHTML = `<p class="text-xs text-stone-400">${say('No savings oaths yet. Swear one in the Oath Goals tab.', 'No savings goals yet. Add one in the Savings Goals tab.')}</p>`;
           return;
         }
         const g = state.goals[0];
@@ -1307,7 +1369,7 @@
           <div class="flex items-start justify-between gap-2 mb-2">
             <div>
               <div class="text-sm font-semibold text-stone-100">${escapeHtml(g.name)}</div>
-              <div class="text-[11px] text-stone-400">${rem > 0 ? fmtMoney(rem) + ' left to claim' : 'Oath fulfilled ✦'}</div>
+              <div class="text-[11px] text-stone-400">${rem > 0 ? fmtMoney(rem) + say(' left to claim', ' left to save') : say('Oath fulfilled ✦', 'Goal reached ✦')}</div>
             </div>
             <span class="font-gothic text-xs font-bold oath-text">${pct}%</span>
           </div>
@@ -1315,7 +1377,7 @@
             <div data-bar="spotlight" class="h-full eclipse-bar rounded-full" style="width:${pct}%"></div>
           </div>
           <div class="flex items-center justify-between text-[11px] text-stone-400 mb-2.5">
-            <span>${fmtMoney(saved)} hoarded</span>
+            <span>${fmtMoney(saved)} ${say('hoarded', 'saved')}</span>
             <span>Target: ${fmtMoney(target)}</span>
           </div>
           <div class="flex gap-1.5">
@@ -1361,7 +1423,7 @@
         const list = document.getElementById('recentTxList');
         const recent = sortedTransactions().slice(0, 4);
         if (recent.length === 0) {
-          list.innerHTML = '<div class="text-xs text-stone-500 py-3 text-center border border-dashed border-stone-800 rounded-lg">No entries inscribed yet</div>';
+          list.innerHTML = `<div class="text-xs text-stone-500 py-3 text-center border border-dashed border-stone-800 rounded-lg">${say('No entries inscribed yet', 'No entries yet')}</div>`;
           return;
         }
         list.innerHTML = recent.map(tx => renderTxRow(tx, false)).join('');
@@ -1393,7 +1455,7 @@
 
         const list = document.getElementById('fullTxList');
         if (filtered.length === 0) {
-          list.innerHTML = '<div class="text-xs text-stone-500 py-8 text-center">No matching entries found in the chronicle.</div>';
+          list.innerHTML = `<div class="text-xs text-stone-500 py-8 text-center">${say('No matching entries found in the chronicle.', 'No matching entries found.')}</div>`;
         } else {
           let month = '';
           list.innerHTML = filtered.map(tx => {
@@ -1408,7 +1470,7 @@
       function renderGoals() {
         const grid = document.getElementById('goalsGrid');
         if (state.goals.length === 0) {
-          grid.innerHTML = '<div class="glass-card rounded-xl p-6 text-center text-xs text-stone-400 md:col-span-2">No savings oaths yet. Swear your first target above.</div>';
+          grid.innerHTML = `<div class="glass-card rounded-xl p-6 text-center text-xs text-stone-400 md:col-span-2">${say('No savings oaths yet. Swear your first target above.', 'No savings goals yet. Add your first one above.')}</div>`;
           return;
         }
         grid.innerHTML = state.goals.map(g => {
@@ -1423,7 +1485,7 @@
                 <div class="flex items-start justify-between gap-2 mb-2">
                   <div>
                     <h3 class="font-gothic text-sm font-semibold text-stone-100">${escapeHtml(g.name)}</h3>
-                    <p class="text-xs text-stone-400 mt-0.5">${rem > 0 ? fmtMoney(rem) + ' remaining' : 'Oath fulfilled ✦'}</p>
+                    <p class="text-xs text-stone-400 mt-0.5">${rem > 0 ? fmtMoney(rem) + ' remaining' : say('Oath fulfilled ✦', 'Goal reached ✦')}</p>
                   </div>
                   <button type="button" data-delete-goal="${escapeHtml(g.id)}" aria-label="Delete goal" class="p-1.5 rounded-lg text-stone-500 hover:text-rose-400 hover:bg-rose-950/60 transition">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1461,7 +1523,7 @@
         const totalLimit = EXPENSE_CATEGORIES.reduce((sum, c) => sum + num(state.budgets[c]), 0);
         const totalSpent = Object.values(spentByCat).reduce((a, b) => a + b, 0);
         document.getElementById('budgetsTotal').textContent = totalSpent > totalLimit
-          ? `${monthName(viewMonth)}: ${fmtMoney(totalSpent)} spent, ${fmtMoney(totalSpent - totalLimit)} over all wards combined.`
+          ? `${monthName(viewMonth)}: ${fmtMoney(totalSpent)} spent, ${fmtMoney(totalSpent - totalLimit)} over ${say('all wards combined', 'your total budget')}.`
           : `${monthName(viewMonth)}: ${fmtMoney(totalSpent)} spent of ${fmtMoney(totalLimit)}, ${fmtMoney(totalLimit - totalSpent)} left.`;
 
         const container = document.getElementById('budgetsList');
@@ -1478,7 +1540,7 @@
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rotate-45" style="background:${CATEGORY_COLORS[cat] || '#a8a29e'}"></span>
                   <span class="text-xs sm:text-sm font-medium text-stone-100">${escapeHtml(cat)}</span>
-                  ${over ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40">Ward broken</span>' : ''}
+                  ${over ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40">${say('Ward broken', 'Over budget')}</span>` : ''}
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-stone-400">${fmtMoney(spent)} /</span>
@@ -1497,6 +1559,7 @@
 
       function renderAll() {
         applyOathTheme();
+        applyWords();
         document.getElementById('currencySelect').value = state.currency;
         document.getElementById('loadSampleBtn').classList.toggle('hidden', state.transactions.length > 0);
         renderMonthNav();
@@ -1522,7 +1585,7 @@
         const color = OATH_EMBERS[state.oath].color;
         if (!wasFulfilled && goal.saved >= goal.target) {
           flareEclipse(color, 110);
-          showToast(`Oath fulfilled: ${goal.name} ✦`);
+          showToast(`${say('Oath fulfilled', 'Goal reached')}: ${goal.name} ✦`);
         } else {
           if (amount > 0) flareEclipse(color, 16);
           showToast(amount < 0 ? `Took ${fmtMoney(-amount)} from ${goal.name}` : `Added ${fmtMoney(amount)} to ${goal.name}`);
@@ -1568,7 +1631,7 @@
       document.getElementById('thisMonthBtn').addEventListener('click', () => setViewMonth(currentMonthPrefix()));
       document.getElementById('undoBtn').addEventListener('click', () => {
         if (!undoSnapshot) return;
-        state = undoSnapshot;
+        state = { ...undoSnapshot, words: state.words };
         undoSnapshot = null;
         saveState();
         renderAll();
@@ -1580,19 +1643,24 @@
       document.getElementById('btnTypeExpense').addEventListener('click', () => setQuickAddType('expense'));
       document.getElementById('btnTypeIncome').addEventListener('click', () => setQuickAddType('income'));
 
+      document.getElementById('settingsBtn').addEventListener('click', () => document.getElementById('settingsDialog').showModal());
+      document.getElementById('wordsSelect').addEventListener('change', (e) => {
+        state.words = e.target.value;
+        saveState();
+        renderAll();
+      });
+
       document.getElementById('oathSelect').addEventListener('change', (e) => {
         state.oath = e.target.value;
         saveState();
         applyOathTheme();
         flareEclipse(OATH_EMBERS[state.oath].color, 50);
-        showToast(`Oath switched to ${e.target.options[e.target.selectedIndex].text}`);
       });
 
       document.getElementById('currencySelect').addEventListener('change', (e) => {
         state.currency = e.target.value;
         saveState();
         renderAll();
-        showToast(`Showing ${state.currency}. Amounts are not converted.`);
       });
 
       document.getElementById('quickAddForm').addEventListener('submit', (e) => {
@@ -1622,8 +1690,8 @@
         const limit = num(state.budgets[category]);
         const spent = monthTotals(viewMonth).byCategory[category] || 0;
         showToast(quickAddType === 'expense' && limit > 0 && spent > limit
-          ? `Ward broken: ${category} is ${fmtMoney(spent - limit)} over its limit`
-          : `${quickAddType === 'income' ? 'Inflow' : 'Outflow'} inscribed (${fmtMoney(amount)})`);
+          ? `${say('Ward broken', 'Over budget')}: ${category} is ${fmtMoney(spent - limit)} over its limit`
+          : `${quickAddType === 'income' ? say('Inflow', 'Income') : say('Outflow', 'Expense')} ${say('inscribed', 'added')} (${fmtMoney(amount)})`);
         document.getElementById('txAmount').focus();
       });
 
@@ -1650,7 +1718,7 @@
         document.getElementById('goalTarget').value = '';
         document.getElementById('goalSaved').value = '0';
         renderAll();
-        showToast(`Oath "${name}" bound`);
+        showToast(say(`Oath "${name}" bound`, `Goal "${name}" added`));
       });
 
       document.body.addEventListener('click', (e) => {
@@ -1689,7 +1757,7 @@
           state.goals = state.goals.filter(g => g.id !== id);
           saveState();
           renderAll();
-          showToast('Oath removed', { undo: true });
+          showToast(say('Oath removed', 'Goal removed'), { undo: true });
         }
       });
 
@@ -1717,7 +1785,7 @@
         state.budgets[cat] = Math.max(0, Number(input.value) || 0);
         saveState();
         renderBudgets();
-        showToast(`Updated ${cat} ward`);
+        showToast(`Updated ${cat} ${say('ward', 'budget')}`);
       });
 
       function openEditor(id) {
@@ -1750,7 +1818,7 @@
         document.getElementById('editDialog').close();
         saveState();
         renderAll();
-        showToast('Entry amended', { undo: true });
+        showToast(say('Entry amended', 'Entry updated'), { undo: true });
       });
 
       // Six months of made-up records, never dated later than today
@@ -1784,7 +1852,7 @@
         state.transactions = sampleTransactions();
         state.goals = [
           { id: newId('goal'), name: 'Setup Upgrade (Controller + IEMs)', target: 50000, saved: 22000 },
-          { id: newId('goal'), name: 'Sanctum Reserve', target: 30000, saved: 10000 }
+          { id: newId('goal'), name: say('Sanctum Reserve', 'Rainy Day Fund'), target: 30000, saved: 10000 }
         ];
         viewMonth = currentMonthPrefix();
         saveState();
@@ -1800,7 +1868,7 @@
         a.download = `sanctum-ledger-backup-${todayISO()}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('JSON vault exported');
+        showToast(say('JSON vault exported', 'Backup exported'));
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
@@ -1837,11 +1905,11 @@
               return;
             }
             rememberForUndo();
-            state = normalizeState(data);
+            state = normalizeState({ words: state.words, ...data });
             viewMonth = currentMonthPrefix();
             saveState();
             renderAll();
-            showToast('Vault backup restored', { undo: true });
+            showToast(say('Vault backup restored', 'Backup restored'), { undo: true });
           } catch (err) {
             showToast('Could not parse JSON file');
           }
@@ -1852,17 +1920,17 @@
 
       document.getElementById('openResetModalBtn').addEventListener('click', async () => {
         const confirmed = await confirmAction({
-          title: 'Purge the Sanctum Vault?',
-          text: 'This clears all entries, monthly wards and savings oaths. Export a JSON backup first if you want to keep them.',
+          title: say('Purge the Sanctum Vault?', 'Reset everything?'),
+          text: say('This clears all entries, monthly wards and savings oaths.', 'This clears all entries, budgets and savings goals.') + ' Export a JSON backup first if you want to keep them.',
           label: 'Yes, Reset'
         });
         if (!confirmed) return;
         rememberForUndo();
-        state = clone(DEFAULT_STATE);
+        state = { ...clone(DEFAULT_STATE), words: state.words };
         viewMonth = currentMonthPrefix();
         saveState();
         renderAll();
-        showToast('Vault purged', { undo: true });
+        showToast(say('Vault purged', 'Everything reset'), { undo: true });
       });
 
       document.getElementById('txDate').value = todayISO();
