@@ -4,10 +4,13 @@ A lightweight desktop finance and savings tracker, with a gothic look inspired b
 
 ![Sanctum Ledger overview on sample data](docs/screenshot.webp)
 
-- **Local data:** Rust saves your ledger as a JSON file on your computer. In a plain browser, it falls back to `localStorage`.
+- **A living eclipse:** the moon covers the sun as you spend your monthly budget, reaching a total eclipse when you go over. Animations pause while another window is in front, and **Motion** turns them off.
+- **Month by month:** step through past months, compare each with the one before, and see inflow and outflow for the last six.
+- **Entries you can fix:** pick any date, edit an entry later, and undo a delete, import or reset.
+- **Budgets and goals:** monthly limits per category with a warning when one is broken, and savings goals you can add to or take from.
+- **Safe local data:** Rust writes your ledger to a temporary file, then swaps it in and keeps the previous version as a backup. A damaged file is set aside and the backup restored. In a plain browser, the app uses `localStorage`.
 - **Works offline:** styles, fonts, icons and charts are all bundled.
-- **Budgets and goals:** monthly limits per category, and savings goals with progress.
-- **Spending chart, PKR or USD display, JSON and CSV export, JSON import, and five Oath themes.**
+- **Also:** PKR or USD display, JSON and CSV export, JSON import, and five Oath themes.
 
 To try it without installing anything, open `dist/index.html` in a browser and press **Load Sample**.
 
@@ -44,6 +47,13 @@ cargo tauri build
 Your compiled binaries/installers will appear in:
 - **Windows:** `src-tauri/target/release/sanctum-ledger.exe` (and NSIS/MSI installer in `target/release/bundle/`)
 - **Linux:** `src-tauri/target/release/sanctum-ledger` (plus `.deb` and `.AppImage` in `target/release/bundle/`)
+
+## Tests
+The storage code has unit tests:
+```bash
+cd src-tauri
+cargo test
+```
 
 ## Changing Styles
 The Tailwind CSS is prebuilt. After changing classes in `dist/index.html`, rebuild it with Node.js installed:

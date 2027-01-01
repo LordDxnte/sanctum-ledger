@@ -1,30 +1,27 @@
+mod storage;
+
 use std::fs;
 use std::path::PathBuf;
+
 use tauri::Manager;
 
-fn ledger_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+fn ledger_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let dir = app
         .path()
         .app_data_dir()
         .map_err(|e| format!("Failed to resolve app data dir: {e}"))?;
     fs::create_dir_all(&dir).map_err(|e| format!("Failed to create app data dir: {e}"))?;
-    Ok(dir.join("sanctum_ledger.json"))
+    Ok(dir)
 }
 
 #[tauri::command]
-fn load_ledger(app: tauri::AppHandle) -> Result<Option<String>, String> {
-    let path = ledger_path(&app)?;
-    if !path.exists() {
-        return Ok(None);
-    }
-    let content = fs::read_to_string(path).map_err(|e| format!("Read error: {e}"))?;
-    Ok(Some(content))
+fn load_ledger(app: tauri::AppHandle) -> Result<storage::Loaded, String> {
+    storage::load(&ledger_dir(&app)?)
 }
 
 #[tauri::command]
 fn save_ledger(app: tauri::AppHandle, data: String) -> Result<(), String> {
-    let path = ledger_path(&app)?;
-    fs::write(path, data).map_err(|e| format!("Write error: {e}"))
+    storage::save(&ledger_dir(&app)?, &data)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
