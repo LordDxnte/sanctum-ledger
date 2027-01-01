@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanctum Ledger — Eclipse of the Order Finance Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --oath-accent: #d4a853;
+      --oath-accent-strong: #f0c975;
+      --oath-glow: rgba(212, 168, 83, 0.22);
+      --oath-crimson: rgba(153, 27, 27, 0.22);
+      --oath-border: rgba(212, 168, 83, 0.24);
+    }
+
+    body[data-oath="executioner"] {
+      --oath-accent: #a78bfa;
+      --oath-accent-strong: #c4b5fd;
+      --oath-glow: rgba(139, 92, 246, 0.22);
+      --oath-crimson: rgba(88, 28, 135, 0.25);
+      --oath-border: rgba(167, 139, 250, 0.26);
+    }
+    body[data-oath="oathbreaker"] {
+      --oath-accent: #d4a853;
+      --oath-accent-strong: #f0c975;
+      --oath-glow: rgba(212, 168, 83, 0.24);
+      --oath-crimson: rgba(153, 27, 27, 0.22);
+      --oath-border: rgba(212, 168, 83, 0.26);
+    }
+    body[data-oath="whisper"] {
+      --oath-accent: #34d399;
+      --oath-accent-strong: #6ee7b7;
+      --oath-glow: rgba(16, 185, 129, 0.2);
+      --oath-crimson: rgba(6, 78, 59, 0.28);
+      --oath-border: rgba(52, 211, 153, 0.24);
+    }
+    body[data-oath="penitent"] {
+      --oath-accent: #e11d48;
+      --oath-accent-strong: #fb7185;
+      --oath-glow: rgba(225, 29, 72, 0.24);
+      --oath-crimson: rgba(136, 19, 55, 0.3);
+      --oath-border: rgba(225, 29, 72, 0.28);
+    }
+    body[data-oath="stargazer"] {
+      --oath-accent: #60a5fa;
+      --oath-accent-strong: #93c5fd;
+      --oath-glow: rgba(96, 165, 250, 0.22);
+      --oath-crimson: rgba(30, 58, 138, 0.28);
+      --oath-border: rgba(147, 197, 253, 0.26);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #07060a;
+      background-image:
+        radial-gradient(ellipse 70% 42% at 50% -10%, var(--oath-crimson), transparent 70%),
+        radial-gradient(circle at 85% 15%, var(--oath-glow), transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(127, 29, 29, 0.12), transparent 50%);
+      background-attachment: fixed;
+      color: #e7e5e4;
+    }
+
+    .font-gothic {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+
+    .glass-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(18, 15, 23, 0.94) 0%, rgba(11, 10, 15, 0.96) 100%);
+      border: 1px solid rgba(120, 113, 108, 0.24);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 245, 220, 0.04);
+    }
+
+    .glass-card::before,
+    .glass-card::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      border-color: var(--oath-border);
+      transition: border-color 0.25s ease;
+    }
+    .glass-card::before {
+      top: 6px;
+      left: 6px;
+      border-top: 1px solid var(--oath-border);
+      border-left: 1px solid var(--oath-border);
+    }
+    .glass-card::after {
+      bottom: 6px;
+      right: 6px;
+      border-bottom: 1px solid var(--oath-border);
+      border-right: 1px solid var(--oath-border);
+    }
+
+    .oath-text {
+      color: var(--oath-accent-strong);
+    }
+    .oath-btn {
+      background: linear-gradient(180deg, var(--oath-accent) 0%, color-mix(in srgb, var(--oath-accent) 72%, #000) 100%);
+      color: #0b090e;
+      box-shadow: 0 0 18px -4px var(--oath-glow);
+    }
+    .oath-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, rgba(212, 168, 83, 0.16), rgba(153, 27, 27, 0.12));
+      border: 1px solid var(--oath-border);
+      color: var(--oath-accent-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.08);
+    }
+    .tab-btn:not(.active) {
+      border: 1px solid transparent;
+    }
+
+    .type-toggle-btn.active-expense {
+      background-color: rgba(190, 18, 60, 0.22);
+      color: #fda4af;
+      border-color: rgba(225, 29, 72, 0.55);
+    }
+    .type-toggle-btn.active-income {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .eclipse-bar {
+      background: linear-gradient(90deg, #7f1d1d 0%, var(--oath-accent) 60%, var(--oath-accent-strong) 100%);
+      box-shadow: 0 0 12px var(--oath-glow);
+    }
+
+    .gothic-input {
+      background-color: rgba(9, 8, 13, 0.92);
+      border: 1px solid rgba(120, 113, 108, 0.3);
+      color: #f5f5f4;
+    }
+    .gothic-input:focus {
+      outline: none;
+      border-color: var(--oath-accent);
+      box-shadow: 0 0 0 2px var(--oath-glow);
+    }
+
+    .eclipse-crest {
+      filter: drop-shadow(0 0 10px var(--oath-glow));
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09080d; }
+    ::-webkit-scrollbar-thumb { background: #3f3a47; border-radius: 9999px; }
+  </style>
+</head>
+<body data-oath="oathbreaker" class="min-h-screen antialiased selection:bg-amber-500/30">
+  <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-5 pb-4 border-b border-stone-800/80">
+      <div class="flex items-center gap-3.5">
+        <!-- Custom Eclipse of the Order Crest -->
+        <div class="w-11 h-11 rounded-xl bg-stone-950/90 border border-amber-500/30 flex items-center justify-center shrink-0 eclipse-crest">
+          <svg viewBox="0 0 40 40" class="w-8 h-8" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="14" stroke="var(--oath-accent)" stroke-width="1" stroke-dasharray="2 3" opacity="0.65"/>
+            <circle cx="20" cy="20" r="9.5" stroke="var(--oath-accent-strong)" stroke-width="1.6"/>
+            <circle cx="20" cy="20" r="7.2" fill="#07060a"/>
+            <path d="M20 3V7M20 33V37M3 20H7M33 20H37" stroke="var(--oath-accent)" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M20 10.5A9.5 9.5 0 0 1 29.5 20" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-gothic text-lg sm:text-xl font-bold text-stone-100 tracking-wider">SANCTUM LEDGER</h1>
+            <span id="rankBadge" class="text-[10px] font-gothic uppercase tracking-widest px-2 py-0.5 rounded-full bg-stone-900/90 border border-amber-500/30 oath-text">Initiate</span>
+          </div>
+          <p class="text-[11px] text-stone-400">Treasury of the Order · Daily Finance &amp; Savings</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="oathSelect" aria-label="Oath Theme" class="gothic-input text-xs font-medium rounded-lg px-2.5 py-2">
+          <option value="oathbreaker">Oathbreaker · Solar</option>
+          <option value="penitent">Penitent · Blood</option>
+          <option value="executioner">Executioner · Void</option>
+          <option value="stargazer">Stargazer · Astral</option>
+          <option value="whisper">Whisper · Blight</option>
+        </select>
+        <select id="currencySelect" aria-label="Currency" class="gothic-input text-xs font-medium rounded-lg px-2.5 py-2">
+          <option value="PKR">PKR (Rs.)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+        <button id="loadSampleBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 oath-text"></i>
+          Load Sample
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 p-1 bg-stone-950/90 border border-stone-800/80 rounded-xl mb-6 overflow-x-auto" aria-label="Primary sections">
+      <button type="button" data-tab="overview" class="tab-btn active flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Sanctum</span>
+      </button>
+      <button type="button" data-tab="transactions" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
+        <i data-lucide="scroll-text" class="w-4 h-4"></i>
+        <span>Chronicle</span>
+      </button>
+      <button type="button" data-tab="goals" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
+        <i data-lucide="flame" class="w-4 h-4"></i>
+        <span>Oath Goals</span>
+      </button>
+      <button type="button" data-tab="budgets" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-100 transition">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>Wards &amp; Vault</span>
+      </button>
+    </nav>
+
+    <!-- KPI Strip (Always visible) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6" aria-label="Financial summary">
+      <div class="glass-card rounded-xl p-4">
+        <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
+          <span>Treasury</span>
+          <i data-lucide="landmark" class="w-4 h-4 oath-text"></i>
+        </div>
+        <div id="kpiBalance" class="font-gothic text-lg sm:text-2xl font-bold text-stone-100 truncate">Rs. 0</div>
+        <div id="kpiBalanceSub" class="text-[11px] text-stone-500 mt-1">Net balance</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4">
+        <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
+          <span>Moon Inflow</span>
+          <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+        </div>
+        <div id="kpiIncome" class="font-gothic text-lg sm:text-2xl font-bold text-emerald-400 truncate">Rs. 0</div>
+        <div id="kpiIncomeCount" class="text-[11px] text-stone-500 mt-1">0 entries</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4">
+        <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
+          <span>Moon Outflow</span>
+          <i data-lucide="trending-down" class="w-4 h-4 text-rose-400"></i>
+        </div>
+        <div id="kpiExpense" class="font-gothic text-lg sm:text-2xl font-bold text-rose-400 truncate">Rs. 0</div>
+        <div id="kpiExpenseCount" class="text-[11px] text-stone-500 mt-1">0 entries</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4">
+        <div class="flex items-center justify-between text-stone-400 text-[11px] uppercase tracking-wider mb-1.5">
+          <span>Oath Hoard</span>
+          <i data-lucide="flame" class="w-4 h-4 oath-text"></i>
+        </div>
+        <div id="kpiSaved" class="font-gothic text-lg sm:text-2xl font-bold oath-text truncate">Rs. 0</div>
+        <div id="kpiGoalPct" class="text-[11px] text-stone-500 mt-1">0% of total target</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <main id="tab-overview" class="space-y-6">
+      <!-- Quick Add Transaction Card -->
+      <section class="glass-card rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="font-gothic text-sm font-semibold text-stone-100 flex items-center gap-2">
+            <i data-lucide="feather" class="w-4 h-4 oath-text"></i>
+            Inscribe Entry
+          </h2>
+          <div class="flex gap-1.5" role="group" aria-label="Transaction type">
+            <button type="button" id="btnTypeExpense" class="type-toggle-btn active-expense px-3 py-1 rounded-lg text-xs font-medium border border-stone-700 transition">Expense</button>
+            <button type="button" id="btnTypeIncome" class="type-toggle-btn px-3 py-1 rounded-lg text-xs font-medium border border-stone-700 text-stone-400 hover:text-stone-100 transition">Income</button>
+          </div>
+        </div>
+
+        <form id="quickAddForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-3">
+            <label for="txAmount" class="block text-[11px] font-medium text-stone-400 mb-1">Amount</label>
+            <input id="txAmount" type="number" min="1" step="any" required placeholder="e.g. 1500" class="gothic-input w-full rounded-lg px-3 py-2 text-sm placeholder-stone-600" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="txCategory" class="block text-[11px] font-medium text-stone-400 mb-1">Category</label>
+            <select id="txCategory" class="gothic-input w-full rounded-lg px-3 py-2 text-sm"></select>
+          </div>
+          <div class="sm:col-span-4">
+            <label for="txNote" class="block text-[11px] font-medium text-stone-400 mb-1">Note</label>
+            <input id="txNote" type="text" maxlength="60" placeholder="Chai, freelance gig, fuel..." class="gothic-input w-full rounded-lg px-3 py-2 text-sm placeholder-stone-600" />
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <button type="submit" class="oath-btn w-full font-semibold text-sm py-2 px-4 rounded-lg transition flex items-center justify-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Log
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Charts & Goal Spotlight -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Spending Chart -->
+        <section class="glass-card rounded-xl p-4 sm:p-5 lg:col-span-7">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-gothic text-sm font-semibold text-stone-100">Outflow by Domain</h2>
+            <span id="chartTotalLabel" class="text-xs text-stone-400">This month</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="spendingChart"></canvas>
+            <div id="chartEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <i data-lucide="moon" class="w-8 h-8 text-stone-700 mb-2"></i>
+              <p class="font-gothic text-sm font-medium text-stone-300">The Ledger Awaits</p>
+              <p class="text-xs text-stone-500 mt-1">Inscribe an expense above or tap <span class="oath-text">Load Sample</span> to preview.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Primary Goal + Recent -->
+        <section class="glass-card rounded-xl p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-gothic text-sm font-semibold text-stone-100">Primary Oath Goal</h2>
+              <button type="button" id="goToGoalsBtn" class="text-xs oath-text hover:underline font-medium">Manage →</button>
+            </div>
+            <div id="spotlightGoalContainer" class="bg-stone-950/80 border border-stone-800/90 rounded-lg p-3.5"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-[11px] font-gothic uppercase tracking-widest text-stone-400">Recent Chronicle</h3>
+              <button type="button" id="goToTxBtn" class="text-xs oath-text hover:underline font-medium">View all →</button>
+            </div>
+            <div id="recentTxList" class="space-y-2"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: TRANSACTIONS -->
+    <section id="tab-transactions" class="hidden space-y-4">
+      <div class="glass-card rounded-xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-stone-500 absolute left-3 top-2.5"></i>
+            <input id="txSearch" type="text" placeholder="Search notes or categories..." class="gothic-input w-full rounded-lg pl-9 pr-3 py-2 text-sm placeholder-stone-600" />
+          </div>
+          <select id="txFilterType" aria-label="Filter by type" class="gothic-input rounded-lg px-3 py-2 text-sm">
+            <option value="all">All types</option>
+            <option value="expense">Expenses only</option>
+            <option value="income">Income only</option>
+          </select>
+          <select id="txFilterCategory" aria-label="Filter by category" class="gothic-input rounded-lg px-3 py-2 text-sm">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+
+        <div id="txSummaryBar" class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-400 pb-3 mb-3 border-b border-stone-800/80"></div>
+        <div id="fullTxList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVINGS GOALS -->
+    <section id="tab-goals" class="hidden space-y-6">
+      <!-- Add Goal Form -->
+      <div class="glass-card rounded-xl p-4 sm:p-5">
+        <h2 class="font-gothic text-sm font-semibold text-stone-100 mb-3 flex items-center gap-2">
+          <i data-lucide="flame" class="w-4 h-4 oath-text"></i>
+          Swear a New Savings Oath
+        </h2>
+        <form id="addGoalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-5">
+            <label for="goalName" class="block text-[11px] font-medium text-stone-400 mb-1">Goal Name</label>
+            <input id="goalName" type="text" required maxlength="50" placeholder="e.g. Emergency Buffer, Setup Upgrade" class="gothic-input w-full rounded-lg px-3 py-2 text-sm placeholder-stone-600" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="goalTarget" class="block text-[11px] font-medium text-stone-400 mb-1">Target Amount</label>
+            <input id="goalTarget" type="number" min="1" step="any" required placeholder="50000" class="gothic-input w-full rounded-lg px-3 py-2 text-sm placeholder-stone-600" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="goalSaved" class="block text-[11px] font-medium text-stone-400 mb-1">Saved Already</label>
+            <input id="goalSaved" type="number" min="0" step="any" value="0" class="gothic-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <button type="submit" class="oath-btn w-full font-semibold text-sm py-2 px-4 rounded-lg transition">Bind</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Goals Grid -->
+      <div id="goalsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: BUDGETS & DATA -->
+    <section id="tab-budgets" class="hidden space-y-6">
+      <div class="glass-card rounded-xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-gothic text-sm font-semibold text-stone-100">Monthly Spending Wards</h2>
+            <p class="text-xs text-stone-400 mt-0.5">Set a monthly cap per category to guard your savings.</p>
+          </div>
+        </div>
+        <div id="budgetsList" class="space-y-3.5"></div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4 sm:p-5">
+        <h2 class="font-gothic text-sm font-semibold text-stone-100 mb-1">Vault Backup &amp; Portability</h2>
+        <p class="text-xs text-stone-400 mb-4">Stored locally in your browser. Export anytime to move devices or open in a spreadsheet.</p>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="exportJsonBtn" class="oath-btn inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Export JSON
+          </button>
+          <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            Export CSV
+          </button>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            Import JSON
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="openResetModalBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-500/40 transition ml-auto">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Reset Vault
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Confirmation Modal (In-page, sandbox safe) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="font-gothic text-base font-bold text-stone-100 mb-1.5">Purge the Sanctum Vault?</h3>
+      <p class="text-xs text-stone-400 mb-5">This clears all transactions, monthly wards, and savings oaths stored in this browser. Export a JSON backup first if you want to keep them.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelResetBtn" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition">Cancel</button>
+        <button type="button" id="confirmResetBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-700 hover:bg-rose-600 text-white transition">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-stone-950 border border-amber-500/35 text-stone-100 text-xs font-medium px-4 py-2.5 rounded-lg shadow-2xl flex items-center gap-2">
+    <span class="oath-text">✦</span>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'paisaflow_v1_state';
+
+      const EXPENSE_CATEGORIES = [
+        'Food & Chai',
+        'Transport & Fuel',
+        'Tech & Gaming',
+        'Bills & Internet',
+        'Shopping',
+        'Health & Misc'
+      ];
+      const INCOME_CATEGORIES = [
+        'Salary',
+        'Freelance / Gig',
+        'Pocket Money',
+        'Item Sold',
+        'Other Income'
+      ];
+      const CATEGORY_COLORS = {
+        'Food & Chai': '#d4a853',
+        'Transport & Fuel': '#60a5fa',
+        'Tech & Gaming': '#a78bfa',
+        'Bills & Internet': '#e11d48',
+        'Shopping': '#c084fc',
+        'Health & Misc': '#34d399'
+      };
+
+      const ORDER_RANKS = [
+        { min: 0, label: 'Initiate' },
+        { min: 20, label: 'Penitent' },
+        { min: 40, label: 'Oathbearer' },
+        { min: 65, label: 'Warden' },
+        { min: 90, label: 'Eclipse Sovereign' }
+      ];
+
+      const DEFAULT_STATE = {
+        currency: 'PKR',
+        oath: 'oathbreaker',
+        transactions: [],
+        goals: [
+          {
+            id: 'goal_setup_50k',
+            name: 'Setup Upgrade (Controller + IEMs)',
+            target: 50000,
+            saved: 0
+          }
+        ],
+        budgets: {
+          'Food & Chai': 8000,
+          'Transport & Fuel': 5000,
+          'Tech & Gaming': 6000,
+          'Bills & Internet': 5000,
+          'Shopping': 4000,
+          'Health & Misc': 3000
+        }
+      };
+
+      let state = loadState();
+      let activeTab = 'overview';
+      let quickAddType = 'expense';
+      let chartInstance = null;
+      let toastTimer = null;
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            currency: parsed.currency || 'PKR',
+            oath: parsed.oath || 'oathbreaker',
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            goals: Array.isArray(parsed.goals) ? parsed.goals : clone(DEFAULT_STATE.goals),
+            budgets: Object.assign(clone(DEFAULT_STATE.budgets), parsed.budgets || {})
+          };
+        } catch (e) {
+          return clone(DEFAULT_STATE);
+        }
+      }
+
+      function tauriInvoke(cmd, args) {
+        if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') {
+          return window.__TAURI__.core.invoke(cmd, args || {});
+        }
+        return null;
+      }
+
+      function saveState() {
+        const serialized = JSON.stringify(state);
+        try {
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (e) {
+          // Storage disabled; keep running in memory
+        }
+        const p = tauriInvoke('save_ledger', { data: serialized });
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+
+      async function hydrateFromTauriDisk() {
+        const p = tauriInvoke('load_ledger');
+        if (!p) return;
+        try {
+          const raw = await p;
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state = {
+            currency: parsed.currency || 'PKR',
+            oath: parsed.oath || 'oathbreaker',
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            goals: Array.isArray(parsed.goals) ? parsed.goals : clone(DEFAULT_STATE.goals),
+            budgets: Object.assign(clone(DEFAULT_STATE.budgets), parsed.budgets || {})
+          };
+          renderAll();
+        } catch (e) {
+          // Fallback to localStorage state
+        }
+      }
+
+      function applyOathTheme() {
+        document.body.dataset.oath = state.oath || 'oathbreaker';
+        const sel = document.getElementById('oathSelect');
+        if (sel) sel.value = state.oath || 'oathbreaker';
+      }
+
+      function fmtMoney(val) {
+        const num = Number(val) || 0;
+        const absStr = Math.abs(num).toLocaleString('en-US', { maximumFractionDigits: 0 });
+        const prefix = state.currency === 'USD' ? '$' : 'Rs. ';
+        return (num < 0 ? '-' : '') + prefix + absStr;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function currentMonthPrefix() {
+        return todayISO().slice(0, 7);
+      }
+
+      function getRankForPct(pct) {
+        let rank = ORDER_RANKS[0].label;
+        for (const r of ORDER_RANKS) {
+          if (pct >= r.min) rank = r.label;
+        }
+        return rank;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        msgEl.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function populateQuickCategories() {
+        const sel = document.getElementById('txCategory');
+        const list = quickAddType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+
+      function populateFilterCategories() {
+        const sel = document.getElementById('txFilterCategory');
+        const current = sel.value || 'all';
+        const allCats = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
+        sel.innerHTML = '<option value="all">All categories</option>' +
+          allCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (allCats.includes(current)) sel.value = current;
+      }
+
+      function setQuickAddType(type) {
+        quickAddType = type;
+        const btnExp = document.getElementById('btnTypeExpense');
+        const btnInc = document.getElementById('btnTypeIncome');
+        btnExp.className = 'type-toggle-btn px-3 py-1 rounded-lg text-xs font-medium border border-stone-700 transition ' +
+          (type === 'expense' ? 'active-expense' : 'text-stone-400 hover:text-stone-100');
+        btnInc.className = 'type-toggle-btn px-3 py-1 rounded-lg text-xs font-medium border border-stone-700 transition ' +
+          (type === 'income' ? 'active-income' : 'text-stone-400 hover:text-stone-100');
+        populateQuickCategories();
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        ['overview', 'transactions', 'goals', 'budgets'].forEach(t => {
+          const panel = document.getElementById('tab-' + t);
+          if (panel) panel.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        if (tab === 'overview') renderChart();
+      }
+
+      function renderKPIs() {
+        const monthPrefix = currentMonthPrefix();
+        let totalIn = 0, totalOut = 0;
+        let monthIn = 0, monthOut = 0, monthInCount = 0, monthOutCount = 0;
+
+        state.transactions.forEach(tx => {
+          const amt = Number(tx.amount) || 0;
+          if (tx.type === 'income') {
+            totalIn += amt;
+            if ((tx.date || '').startsWith(monthPrefix)) {
+              monthIn += amt;
+              monthInCount++;
+            }
+          } else {
+            totalOut += amt;
+            if ((tx.date || '').startsWith(monthPrefix)) {
+              monthOut += amt;
+              monthOutCount++;
+            }
+          }
+        });
+
+        const totalSaved = state.goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+        const totalTarget = state.goals.reduce((s, g) => s + (Number(g.target) || 0), 0);
+        const pct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+        document.getElementById('kpiBalance').textContent = fmtMoney(totalIn - totalOut);
+        document.getElementById('kpiIncome').textContent = fmtMoney(monthIn);
+        document.getElementById('kpiIncomeCount').textContent = `${monthInCount} ${monthInCount === 1 ? 'entry' : 'entries'}`;
+        document.getElementById('kpiExpense').textContent = fmtMoney(monthOut);
+        document.getElementById('kpiExpenseCount').textContent = `${monthOutCount} ${monthOutCount === 1 ? 'entry' : 'entries'}`;
+        document.getElementById('kpiSaved').textContent = fmtMoney(totalSaved);
+        document.getElementById('kpiGoalPct').textContent = totalTarget > 0
+          ? `${pct}% of ${fmtMoney(totalTarget)} target`
+          : 'No active oaths';
+
+        document.getElementById('rankBadge').textContent = getRankForPct(pct);
+      }
+
+      function renderChart() {
+        const monthPrefix = currentMonthPrefix();
+        const totals = {};
+        state.transactions.forEach(tx => {
+          if (tx.type === 'expense' && (tx.date || '').startsWith(monthPrefix)) {
+            totals[tx.category] = (totals[tx.category] || 0) + (Number(tx.amount) || 0);
+          }
+        });
+
+        const labels = Object.keys(totals);
+        const values = labels.map(k => totals[k]);
+        const emptyEl = document.getElementById('chartEmptyState');
+        const canvas = document.getElementById('spendingChart');
+
+        if (labels.length === 0) {
+          emptyEl.classList.remove('hidden');
+          if (chartInstance) {
+            chartInstance.destroy();
+            chartInstance = null;
+          }
+          document.getElementById('chartTotalLabel').textContent = 'This month';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        const sum = values.reduce((a, b) => a + b, 0);
+        document.getElementById('chartTotalLabel').textContent = `Total: ${fmtMoney(sum)}`;
+
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: labels.map(l => CATEGORY_COLORS[l] || '#78716c'),
+              borderColor: '#0b0a0f',
+              borderWidth: 2,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: {
+                  color: '#d6d3d1',
+                  boxWidth: 10,
+                  padding: 12,
+                  font: { family: 'Inter', size: 11 }
+                }
+              },
+              tooltip: {
+                backgroundColor: '#120f17',
+                borderColor: 'rgba(212, 168, 83, 0.35)',
+                borderWidth: 1,
+                titleColor: '#f5f5f4',
+                bodyColor: '#e7e5e4',
+                callbacks: {
+                  label: ctx => ` ${ctx.label}: ${fmtMoney(ctx.raw)}`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderSpotlightGoal() {
+        const container = document.getElementById('spotlightGoalContainer');
+        if (state.goals.length === 0) {
+          container.innerHTML = '<p class="text-xs text-stone-400">No savings oaths yet. Swear one in the Oath Goals tab.</p>';
+          return;
+        }
+        const g = state.goals[0];
+        const saved = Number(g.saved) || 0;
+        const target = Math.max(1, Number(g.target) || 1);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const rem = Math.max(0, target - saved);
+
+        container.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <div class="text-sm font-semibold text-stone-100">${escapeHtml(g.name)}</div>
+              <div class="text-[11px] text-stone-400">${rem > 0 ? fmtMoney(rem) + ' left to claim' : 'Oath fulfilled ✦'}</div>
+            </div>
+            <span class="font-gothic text-xs font-bold oath-text">${pct}%</span>
+          </div>
+          <div class="w-full h-2 bg-stone-900 border border-stone-800 rounded-full overflow-hidden mb-3">
+            <div class="h-full eclipse-bar rounded-full transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-stone-400 mb-2.5">
+            <span>${fmtMoney(saved)} hoarded</span>
+            <span>Target: ${fmtMoney(target)}</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" data-quick-save="${escapeHtml(g.id)}" data-delta="1000" class="flex-1 text-[11px] font-medium py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">+1k</button>
+            <button type="button" data-quick-save="${escapeHtml(g.id)}" data-delta="5000" class="flex-1 text-[11px] font-medium py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 oath-text border border-amber-500/30 transition">+5k</button>
+            <button type="button" data-quick-save="${escapeHtml(g.id)}" data-delta="10000" class="flex-1 text-[11px] font-semibold py-1.5 rounded-lg oath-btn transition">+10k</button>
+          </div>
+        `;
+      }
+
+      function renderTxRow(tx, showDelete) {
+        const isInc = tx.type === 'income';
+        const sign = isInc ? '+' : '-';
+        const colorClass = isInc ? 'text-emerald-400' : 'text-rose-400';
+        const dotColor = isInc ? '#34d399' : (CATEGORY_COLORS[tx.category] || '#a8a29e');
+
+        return `
+          <div class="flex items-center justify-between gap-3 bg-stone-950/70 border border-stone-800/80 rounded-lg px-3 py-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2 h-2 rotate-45 shrink-0" style="background:${dotColor}"></span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-medium text-stone-100 truncate">${escapeHtml(tx.note || tx.category)}</div>
+                <div class="text-[11px] text-stone-500">${escapeHtml(tx.category)} · ${escapeHtml(tx.date || '')}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs sm:text-sm font-semibold ${colorClass}">${sign}${fmtMoney(tx.amount)}</span>
+              ${showDelete ? `<button type="button" data-delete-tx="${escapeHtml(tx.id)}" aria-label="Delete transaction" class="p-1.5 rounded-lg text-stone-500 hover:text-rose-400 hover:bg-rose-950/60 transition"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRecentTx() {
+        const list = document.getElementById('recentTxList');
+        const recent = state.transactions.slice(0, 4);
+        if (recent.length === 0) {
+          list.innerHTML = '<div class="text-xs text-stone-500 py-3 text-center border border-dashed border-stone-800 rounded-lg">No entries inscribed yet</div>';
+          return;
+        }
+        list.innerHTML = recent.map(tx => renderTxRow(tx, false)).join('');
+      }
+
+      function renderFullTx() {
+        const query = (document.getElementById('txSearch').value || '').trim().toLowerCase();
+        const typeFilter = document.getElementById('txFilterType').value;
+        const catFilter = document.getElementById('txFilterCategory').value;
+
+        const filtered = state.transactions.filter(tx => {
+          if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+          if (catFilter !== 'all' && tx.category !== catFilter) return false;
+          if (query) {
+            const hay = `${tx.note || ''} ${tx.category || ''} ${tx.date || ''}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        const net = filtered.reduce((acc, tx) => acc + (tx.type === 'income' ? Number(tx.amount) : -Number(tx.amount)), 0);
+        document.getElementById('txSummaryBar').innerHTML = `
+          <span>Showing <strong class="text-stone-200">${filtered.length}</strong> ${filtered.length === 1 ? 'entry' : 'entries'}</span>
+          <span>Filtered net: <strong class="${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${net >= 0 ? '+' : ''}${fmtMoney(net)}</strong></span>
+        `;
+
+        const list = document.getElementById('fullTxList');
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="text-xs text-stone-500 py-8 text-center">No matching entries found in the chronicle.</div>';
+        } else {
+          list.innerHTML = filtered.map(tx => renderTxRow(tx, true)).join('');
+        }
+        lucide.createIcons();
+      }
+
+      function renderGoals() {
+        const grid = document.getElementById('goalsGrid');
+        if (state.goals.length === 0) {
+          grid.innerHTML = '<div class="glass-card rounded-xl p-6 text-center text-xs text-stone-400 md:col-span-2">No savings oaths yet. Swear your first target above.</div>';
+          return;
+        }
+        grid.innerHTML = state.goals.map(g => {
+          const saved = Number(g.saved) || 0;
+          const target = Math.max(1, Number(g.target) || 1);
+          const pct = Math.min(100, Math.round((saved / target) * 100));
+          const rem = Math.max(0, target - saved);
+
+          return `
+            <div class="glass-card rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <h3 class="font-gothic text-sm font-semibold text-stone-100">${escapeHtml(g.name)}</h3>
+                    <p class="text-xs text-stone-400 mt-0.5">${rem > 0 ? fmtMoney(rem) + ' remaining' : 'Oath fulfilled ✦'}</p>
+                  </div>
+                  <button type="button" data-delete-goal="${escapeHtml(g.id)}" aria-label="Delete goal" class="p-1.5 rounded-lg text-stone-500 hover:text-rose-400 hover:bg-rose-950/60 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div class="flex items-baseline justify-between text-xs mb-1.5">
+                  <span class="font-semibold oath-text">${fmtMoney(saved)}</span>
+                  <span class="text-stone-400">${pct}% of ${fmtMoney(target)}</span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-900 border border-stone-800 rounded-full overflow-hidden">
+                  <div class="h-full eclipse-bar rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-800/80">
+                <button type="button" data-quick-save="${escapeHtml(g.id)}" data-delta="1000" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition">+1k</button>
+                <button type="button" data-quick-save="${escapeHtml(g.id)}" data-delta="5000" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 oath-text border border-amber-500/30 transition">+5k</button>
+                <form data-custom-save="${escapeHtml(g.id)}" class="flex-1 flex gap-1.5 min-w-[140px]">
+                  <input type="number" min="1" step="any" required placeholder="Custom +" class="gothic-input w-full rounded-lg px-2.5 py-1 text-xs placeholder-stone-600" />
+                  <button type="submit" class="oath-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Add</button>
+                </form>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      function renderBudgets() {
+        const monthPrefix = currentMonthPrefix();
+        const spentByCat = {};
+        state.transactions.forEach(tx => {
+          if (tx.type === 'expense' && (tx.date || '').startsWith(monthPrefix)) {
+            spentByCat[tx.category] = (spentByCat[tx.category] || 0) + (Number(tx.amount) || 0);
+          }
+        });
+
+        const container = document.getElementById('budgetsList');
+        container.innerHTML = EXPENSE_CATEGORIES.map(cat => {
+          const limit = Number(state.budgets[cat]) || 0;
+          const spent = spentByCat[cat] || 0;
+          const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+          const over = limit > 0 && spent > limit;
+          const barClass = over ? 'bg-rose-600' : (pct >= 80 ? 'bg-amber-500' : 'eclipse-bar');
+
+          return `
+            <div class="bg-stone-950/70 border border-stone-800/80 rounded-lg p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rotate-45" style="background:${CATEGORY_COLORS[cat] || '#a8a29e'}"></span>
+                  <span class="text-xs sm:text-sm font-medium text-stone-100">${escapeHtml(cat)}</span>
+                  ${over ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40">Ward broken</span>' : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-stone-400">${fmtMoney(spent)} /</span>
+                  <input type="number" min="0" step="500" data-budget-cat="${escapeHtml(cat)}" value="${limit}" aria-label="Monthly budget for ${escapeHtml(cat)}" class="gothic-input w-24 rounded-lg px-2 py-1 text-xs text-right" />
+                </div>
+              </div>
+              <div class="w-full h-2 bg-stone-900 border border-stone-800 rounded-full overflow-hidden">
+                <div class="h-full ${barClass} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        applyOathTheme();
+        document.getElementById('currencySelect').value = state.currency;
+        renderKPIs();
+        renderSpotlightGoal();
+        renderRecentTx();
+        renderFullTx();
+        renderGoals();
+        renderBudgets();
+        if (activeTab === 'overview') renderChart();
+        lucide.createIcons();
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('goToGoalsBtn').addEventListener('click', () => switchTab('goals'));
+      document.getElementById('goToTxBtn').addEventListener('click', () => switchTab('transactions'));
+      document.getElementById('btnTypeExpense').addEventListener('click', () => setQuickAddType('expense'));
+      document.getElementById('btnTypeIncome').addEventListener('click', () => setQuickAddType('income'));
+
+      document.getElementById('oathSelect').addEventListener('change', (e) => {
+        state.oath = e.target.value;
+        saveState();
+        applyOathTheme();
+        showToast(`Oath switched to ${e.target.options[e.target.selectedIndex].text}`);
+      });
+
+      document.getElementById('currencySelect').addEventListener('change', (e) => {
+        state.currency = e.target.value;
+        saveState();
+        renderAll();
+        showToast(`Currency set to ${state.currency}`);
+      });
+
+      document.getElementById('quickAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('txAmount').value);
+        if (!amount || amount <= 0) return;
+        const category = document.getElementById('txCategory').value;
+        const note = document.getElementById('txNote').value.trim();
+
+        state.transactions.unshift({
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: quickAddType,
+          amount,
+          category,
+          note: note || category,
+          date: todayISO()
+        });
+        saveState();
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txNote').value = '';
+        renderAll();
+        showToast(`${quickAddType === 'income' ? 'Inflow' : 'Outflow'} inscribed (${fmtMoney(amount)})`);
+      });
+
+      document.getElementById('txSearch').addEventListener('input', renderFullTx);
+      document.getElementById('txFilterType').addEventListener('change', renderFullTx);
+      document.getElementById('txFilterCategory').addEventListener('change', renderFullTx);
+
+      document.getElementById('addGoalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('goalName').value.trim();
+        const target = parseFloat(document.getElementById('goalTarget').value);
+        const saved = parseFloat(document.getElementById('goalSaved').value) || 0;
+        if (!name || !target || target <= 0) return;
+
+        state.goals.push({
+          id: 'goal_' + Date.now(),
+          name,
+          target,
+          saved: Math.max(0, saved)
+        });
+        saveState();
+        document.getElementById('goalName').value = '';
+        document.getElementById('goalTarget').value = '';
+        document.getElementById('goalSaved').value = '0';
+        renderAll();
+        showToast(`Oath "${name}" bound`);
+      });
+
+      document.body.addEventListener('click', (e) => {
+        const delTxBtn = e.target.closest('[data-delete-tx]');
+        if (delTxBtn) {
+          const id = delTxBtn.dataset.deleteTx;
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          saveState();
+          renderAll();
+          showToast('Entry removed');
+          return;
+        }
+
+        const quickSaveBtn = e.target.closest('[data-quick-save]');
+        if (quickSaveBtn) {
+          const id = quickSaveBtn.dataset.quickSave;
+          const delta = Number(quickSaveBtn.dataset.delta) || 0;
+          const goal = state.goals.find(g => g.id === id);
+          if (goal) {
+            goal.saved = (Number(goal.saved) || 0) + delta;
+            saveState();
+            renderAll();
+            showToast(`Added ${fmtMoney(delta)} to ${goal.name}`);
+          }
+          return;
+        }
+
+        const delGoalBtn = e.target.closest('[data-delete-goal]');
+        if (delGoalBtn) {
+          const id = delGoalBtn.dataset.deleteGoal;
+          state.goals = state.goals.filter(g => g.id !== id);
+          saveState();
+          renderAll();
+          showToast('Oath removed');
+        }
+      });
+
+      document.body.addEventListener('submit', (e) => {
+        const customForm = e.target.closest('[data-custom-save]');
+        if (customForm) {
+          e.preventDefault();
+          const id = customForm.dataset.customSave;
+          const input = customForm.querySelector('input');
+          const delta = parseFloat(input.value);
+          if (!delta || delta <= 0) return;
+          const goal = state.goals.find(g => g.id === id);
+          if (goal) {
+            goal.saved = (Number(goal.saved) || 0) + delta;
+            saveState();
+            renderAll();
+            showToast(`Added ${fmtMoney(delta)} to ${goal.name}`);
+          }
+        }
+      });
+
+      document.getElementById('budgetsList').addEventListener('change', (e) => {
+        const input = e.target.closest('[data-budget-cat]');
+        if (!input) return;
+        const cat = input.dataset.budgetCat;
+        state.budgets[cat] = Math.max(0, Number(input.value) || 0);
+        saveState();
+        renderBudgets();
+        showToast(`Updated ${cat} ward`);
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        const m = currentMonthPrefix();
+        state.currency = 'PKR';
+        state.transactions = [
+          { id: 's1', type: 'income', amount: 45000, category: 'Freelance / Gig', note: 'Web dev sprint payout', date: `${m}-01` },
+          { id: 's2', type: 'income', amount: 12000, category: 'Item Sold', note: 'Sold Xbox Series S controller', date: `${m}-02` },
+          { id: 's3', type: 'expense', amount: 4200, category: 'Bills & Internet', note: 'Fiber internet bill', date: `${m}-02` },
+          { id: 's4', type: 'expense', amount: 2650, category: 'Food & Chai', note: 'Dinner & chai with friends', date: `${m}-03` },
+          { id: 's5', type: 'expense', amount: 3200, category: 'Transport & Fuel', note: 'Bike fuel top-ups', date: `${m}-04` },
+          { id: 's6', type: 'expense', amount: 1850, category: 'Tech & Gaming', note: 'USB-C DAC dongle', date: `${m}-05` }
+        ];
+        state.goals = [
+          { id: 'goal_setup_50k', name: 'Setup Upgrade (Controller + IEMs)', target: 50000, saved: 22000 },
+          { id: 'goal_emg', name: 'Sanctum Reserve', target: 30000, saved: 10000 }
+        ];
+        saveState();
+        renderAll();
+        showToast('Loaded sample PKR chronicle');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sanctum-ledger-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON vault exported');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const rows = [['Date', 'Type', 'Category', 'Note', 'Amount (' + state.currency + ')']];
+        state.transactions.forEach(t => {
+          rows.push([
+            t.date || '',
+            t.type || '',
+            `"${String(t.category || '').replace(/"/g, '""')}"`,
+            `"${String(t.note || '').replace(/"/g, '""')}"`,
+            t.amount
+          ]);
+        });
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sanctum-ledger-chronicle-${todayISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV exported');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data.transactions) || !Array.isArray(data.goals)) {
+              showToast('Invalid backup file format');
+              return;
+            }
+            state = {
+              currency: data.currency || 'PKR',
+              oath: data.oath || state.oath || 'oathbreaker',
+              transactions: data.transactions,
+              goals: data.goals,
+              budgets: Object.assign(clone(DEFAULT_STATE.budgets), data.budgets || {})
+            };
+            saveState();
+            renderAll();
+            showToast('Vault backup restored');
+          } catch (err) {
+            showToast('Could not parse JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('openResetModalBtn').addEventListener('click', () => resetModal.classList.remove('hidden'));
+      document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.add('hidden'));
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = clone(DEFAULT_STATE);
+        saveState();
+        resetModal.classList.add('hidden');
+        renderAll();
+        showToast('Vault purged');
+      });
+
+      populateQuickCategories();
+      populateFilterCategories();
+      renderAll();
+      hydrateFromTauriDisk();
+    })();
+  </script>
+</body>
+</html>
